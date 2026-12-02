@@ -1,10 +1,10 @@
 # Zero Trust cloud architecture
 
-**Stage:** Week 1 scaffold. This is a synthetic demonstration, not a deployed security product.
+**Stage:** Local Week 1–2 prototype. This is a synthetic demonstration, not a deployed security product.
 
 ## Business problem
 
-An enterprise application must separate people, services, and data by identity and need to know. The first increment creates a service and a private data tier. Week 2 will add verified identity, authorization, audit records, and tests for denied access.
+An enterprise application must separate people, services, and data by identity and need to know. The local prototype has a private data tier, token validation logic, and a protected resource route. Live identity-provider integration, audit records, and running database verification remain open.
 
 ## Current architecture
 
@@ -15,8 +15,7 @@ flowchart LR
     IdP[Identity provider - planned] -. signed tokens .-> API
 ```
 
-The API is the only service with a host port. PostgreSQL has no published port and is attached to an internal Compose network. The current API exposes health endpoints only; it does **not** serve protected records or accept identity assertions yet.
-The independent `app.policy` module specifies a deny-by-default department and classification rule. It is not connected to an endpoint until verified identity is available.
+The API is the only service with a host port. PostgreSQL has no published port and is attached to an internal Compose network. Protected reads require an RS256 access token validated against a configured JWKS endpoint, issuer, and audience. Without identity-provider configuration, protected reads fail closed. The `app.policy` module applies the department and classification rule.
 
 ## Run the API without Docker
 
@@ -30,6 +29,7 @@ python -m venv .venv
 
 Visit `http://127.0.0.1:8000/healthz` or `http://127.0.0.1:8000/docs`.
 `/readyz` returns HTTP 503 until a database is configured and reachable.
+The protected `/resources/{resource_id}` route also requires `OIDC_ISSUER`, `OIDC_AUDIENCE`, and `OIDC_JWKS_URL` from a trusted identity provider. These are not configured in the initial Compose file, so the route remains unavailable until an OIDC provider is integrated.
 
 ## Run the local containers
 
@@ -50,8 +50,8 @@ The first database volume creation loads the synthetic fixture from `database/in
 
 ## Acceptance evidence still required
 
-- Signed identity tokens validated against a configured issuer and audience.
-- Server-side authorization using department, role, and resource attributes.
+- Live OIDC provider integration and signing-key rotation test.
+- Server-side authorization validated against a running database.
 - Denial tests covering cross-department reads, token tampering, expired tokens, and privilege revocation.
 - Database persistence and migration scripts.
 - Reproducible deployment, network inspection, and backup/restore test.

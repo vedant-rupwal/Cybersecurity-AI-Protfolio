@@ -31,7 +31,7 @@ Status as of 2026-12-02. A week is complete only when its working artifact and a
 
 ## Current measured local evidence
 
-- Zero Trust API and policy: 10 tests passing in the current Python environment.
+- Zero Trust API, token validation, and policy: 19 local tests passing in the project virtual environment; live OIDC and database integration pending.
 - DevSecOps policy gate: 5 tests passing; synthetic critical finding blocked with exit code 1.
 - Enterprise AI offline retrieval: 4 tests passing against synthetic documents.
 - AI security retrieval benchmark: 4 of 4 synthetic cases passing; 1 harness test passing.
