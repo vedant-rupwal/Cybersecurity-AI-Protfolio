@@ -1,6 +1,6 @@
 # 24-week evidence tracker
 
-Status as of 2026-12-02. A week is complete only when its working artifact and acceptance evidence are recorded. Local prototypes for later weeks do not mark those weeks complete. The Docker Desktop installer requested administrator access and then exited with code 8; Docker remains unavailable.
+Status as of 2026-12-02. A week is complete only when its working artifact and acceptance evidence are recorded. Local prototypes for later weeks do not mark those weeks complete. The Docker Desktop installer requested administrator access and then exited with code 8; Docker remains unavailable. The user chose to keep GitHub publishing local for now.
 
 | Week | Outcome | Status | Evidence still needed |
 | --- | --- | --- | --- |
@@ -32,10 +32,10 @@ Status as of 2026-12-02. A week is complete only when its working artifact and a
 ## Current measured local evidence
 
 - Zero Trust API, token validation, and policy: 19 local tests passing in the project virtual environment; live OIDC and database integration pending.
-- DevSecOps policy gate: 5 tests passing; synthetic critical finding blocked with exit code 1.
+- DevSecOps policy gate: 5 tests passing; synthetic critical finding blocked with exit code 1. A local `pip-audit` resolution of 21 API packages reported zero known vulnerabilities on 2026-12-02; see the saved JSON report.
 - Enterprise AI offline retrieval: 6 tests passing against synthetic documents. A four-question local baseline measured Recall@1 of 4/4 for both lexical and semantic retrieval; see `projects/privacy-first-enterprise-ai/benchmarks/local-baseline-2026-12-02.md` for limits.
 - AI security retrieval benchmark: 4 of 4 synthetic cases passing; 1 harness test passing.
-- SOC detector: 3 tests passing and one alert emitted for the synthetic fixture.
-- Governance model: 4 tests passing; reproducible illustrative simulation. The sample optimization selects no controls under its stated assumptions.
+- SOC detector: 4 tests passing, one alert emitted for the fixture, and 4/4 controlled synthetic scenarios matching their expected alert counts.
+- Governance model: 8 tests passing; reproducible illustrative simulation and six economic scenarios. The first risk-model sample selects no controls under its assumptions, while the separate governance economics scenario selects two under different assumptions.
 
 These are local checks, not enterprise acceptance results. Docker is unavailable in the current environment, so container and network behavior has not been verified.

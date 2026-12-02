@@ -17,7 +17,7 @@ The 12-week schedule is a prototype track at roughly 12–15 hours per week. The
 - [x] Verify VS Code is installed and WSL2 is available (no distribution listed).
 - [ ] Install Docker and verify container execution.
 - [x] Create a local central portfolio structure.
-- [ ] Create remote GitHub repositories when their names and visibility are decided.
+- [ ] Create remote GitHub repositories when the user resumes publishing (local work preferred for now).
 - [x] Draw an initial three-tier architecture.
 - [x] Add a synthetic enterprise dataset.
 - [x] Develop a basic FastAPI service.

@@ -18,7 +18,7 @@ def detect_login_bursts(events: list[dict], threshold: int = 5, minutes: int = 1
         parsed.append((timestamp, event))
     parsed.sort(key=lambda item: item[0])
     windows: dict[str, deque] = defaultdict(deque)
-    alerted: set[str] = set()
+    last_alert: dict[str, datetime] = {}
     alerts = []
     for timestamp, event in parsed:
         if event["type"] != "login_failed":
@@ -28,9 +28,9 @@ def detect_login_bursts(events: list[dict], threshold: int = 5, minutes: int = 1
         window.append((timestamp, event["id"]))
         while window and timestamp - window[0][0] > timedelta(minutes=minutes):
             window.popleft()
-        if len(window) >= threshold and actor not in alerted:
+        if len(window) >= threshold and (actor not in last_alert or timestamp - last_alert[actor] >= timedelta(minutes=minutes)):
             alerts.append({"rule": "repeated-login-failure", "actor": actor, "time": timestamp.isoformat(), "evidence_ids": [item[1] for item in window]})
-            alerted.add(actor)
+            last_alert[actor] = timestamp
     return alerts
 
 

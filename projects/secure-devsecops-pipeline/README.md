@@ -15,6 +15,8 @@ The sample is intentionally blocked and exits with code 1. This proves the polic
 
 The central repository contains `.github/workflows/ci.yml`, which runs every local test suite and feeds a Trivy filesystem scan into this gate. No GitHub run has been observed yet. Actions are pinned to release commits from the maintainers: [checkout](https://github.com/actions/checkout/releases), [setup-python](https://github.com/actions/setup-python/releases), [Trivy action](https://github.com/aquasecurity/trivy-action/releases).
 
+A local `pip-audit` run against the Zero Trust API requirements on 2026-12-02 resolved 21 packages and reported zero known vulnerabilities. The JSON evidence is in `../zero-trust-cloud-architecture/security/dependency-audit-2026-12-02.json`. This scan covers that dependency resolution only; it does not establish that source code, container images, secrets, or future dependency versions are safe.
+
 ## Planned delivery flow
 
 1. Scan source, secrets, dependencies, and container images.

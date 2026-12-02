@@ -26,6 +26,13 @@ class DetectionTests(unittest.TestCase):
         alerts = detect_login_bursts([event(i, minutes=i * 11) for i in range(5)])
         self.assertEqual(alerts, [])
 
+    def test_later_burst_can_alert_again(self):
+        first = [event(i, minutes=i) for i in range(5)]
+        second = [event(i + 5, minutes=20 + i) for i in range(5)]
+        alerts = detect_login_bursts(first + second)
+        self.assertEqual(len(alerts), 2)
+        self.assertEqual(alerts[1]["evidence_ids"], [f"e{i}" for i in range(5, 10)])
+
 
 if __name__ == "__main__":
     unittest.main()
