@@ -1,0 +1,16 @@
+# Enterprise AI governance and quantitative risk
+
+**Stage:** Reproducible illustrative risk model. No organization-specific loss data, compliance audit, or validated control effectiveness is present.
+
+The model estimates annual loss with a transparent set of synthetic assumptions. It reports a Monte Carlo distribution and compares a small set of security-control options against a budget. The results support discussion of uncertainty; they are not forecasts for any real organization.
+
+## Run
+
+```powershell
+python src/risk_model.py
+python -m unittest discover -s tests -v
+```
+
+## Assumptions and next evidence
+
+The example assumes a 10% annual significant-incident probability, a triangular incident loss from $100,000 to $900,000 with a $350,000 mode, and independent relative probability reductions for candidate controls. These values are invented. Actual use requires calibrated incident data, control-cost quotes, dependency analysis, confidence intervals, sensitivity analysis, and a documented risk owner. Compliance mapping will use cited framework versions and evidence records rather than inferred compliance claims.

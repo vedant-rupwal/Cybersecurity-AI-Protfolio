@@ -23,7 +23,7 @@ The 12-week schedule is a prototype track at roughly 12–15 hours per week. The
 - [x] Develop a basic FastAPI service.
 - [x] Define a private PostgreSQL container network (execution awaits Docker).
 - [x] Document initial trust boundaries and threats.
-- [ ] Make the first documented Git commit after reviewing repository identity and contents.
+- [x] Make the first documented Git commit (`97663e6`, local only).
 
 ## Evidence rules
 

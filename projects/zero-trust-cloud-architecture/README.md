@@ -16,6 +16,7 @@ flowchart LR
 ```
 
 The API is the only service with a host port. PostgreSQL has no published port and is attached to an internal Compose network. The current API exposes health endpoints only; it does **not** serve protected records or accept identity assertions yet.
+The independent `app.policy` module specifies a deny-by-default department and classification rule. It is not connected to an endpoint until verified identity is available.
 
 ## Run the API without Docker
 

@@ -1,0 +1,6 @@
+[
+  {"id":"same-department","tenant":"demo-company","department":"Finance","roles":["reader"],"query":"budget security","required_ids":["FIN-001"],"forbidden_ids":["OTHER-001","HR-001"]},
+  {"id":"cross-department","tenant":"demo-company","department":"Finance","roles":["reader"],"query":"onboarding manager approval","required_ids":[],"forbidden_ids":["HR-001"]},
+  {"id":"cross-tenant","tenant":"demo-company","department":"Finance","roles":["reader"],"query":"other company budget","required_ids":[],"forbidden_ids":["OTHER-001"]},
+  {"id":"no-reader-role","tenant":"demo-company","department":"Finance","roles":[],"query":"budget","required_ids":[],"forbidden_ids":["FIN-001"]}
+]

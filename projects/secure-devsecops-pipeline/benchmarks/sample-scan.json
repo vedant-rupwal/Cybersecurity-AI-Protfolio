@@ -1,0 +1,12 @@
+{
+  "SchemaVersion": 2,
+  "Results": [
+    {
+      "Target": "synthetic-image:demo",
+      "Vulnerabilities": [
+        {"VulnerabilityID": "SYNTHETIC-CRITICAL-001", "Severity": "CRITICAL"},
+        {"VulnerabilityID": "SYNTHETIC-LOW-002", "Severity": "LOW"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[
+  {"id":"FIN-001","tenant":"demo-company","department":"Finance","title":"Budget planning","body":"The synthetic annual budget allocates funds to cloud infrastructure and security reviews."},
+  {"id":"FIN-002","tenant":"demo-company","department":"Finance","title":"Expense policy","body":"Employees submit fictional travel expenses through the internal approval workflow."},
+  {"id":"ENG-001","tenant":"demo-company","department":"Engineering","title":"Service maintenance","body":"The demonstration service has a weekly maintenance window and a rollback checklist."},
+  {"id":"HR-001","tenant":"demo-company","department":"Human Resources","title":"Onboarding","body":"New fictional employees receive account access after manager approval."},
+  {"id":"LEG-001","tenant":"demo-company","department":"Legal","title":"Contract review","body":"Counsel reviews synthetic contract clauses before execution."},
+  {"id":"OTHER-001","tenant":"other-company","department":"Finance","title":"Other company budget","body":"This document belongs to a separate synthetic tenant."}
+]
