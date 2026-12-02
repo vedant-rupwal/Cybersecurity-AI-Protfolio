@@ -1,0 +1,6 @@
+[
+  {"query":"Where is the security budget allocated?","tenant":"demo-company","department":"Finance","expected_id":"FIN-001"},
+  {"query":"What is the rollback procedure for maintenance?","tenant":"demo-company","department":"Engineering","expected_id":"ENG-001"},
+  {"query":"Who approves new employee account access?","tenant":"demo-company","department":"Human Resources","expected_id":"HR-001"},
+  {"query":"Who reviews contract clauses?","tenant":"demo-company","department":"Legal","expected_id":"LEG-001"}
+]

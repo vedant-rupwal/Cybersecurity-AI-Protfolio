@@ -1,12 +1,12 @@
 # 24-week evidence tracker
 
-Status as of 2026-12-02. A week is complete only when its working artifact and acceptance evidence are recorded. Local prototypes for later weeks do not mark those weeks complete.
+Status as of 2026-12-02. A week is complete only when its working artifact and acceptance evidence are recorded. Local prototypes for later weeks do not mark those weeks complete. The Docker Desktop installer requested administrator access and then exited with code 8; Docker remains unavailable.
 
 | Week | Outcome | Status | Evidence still needed |
 | --- | --- | --- | --- |
 | 1 | Tooling, three-tier design, synthetic data, first API | In progress | Docker container run and database network inspection |
 | 2 | Verified identity and authorization | Open | OIDC integration, protected API, denial tests, audit events |
-| 3 | CI security scans | Open | Real secret, source, dependency scans and blocked build |
+| 3 | CI security scans | Open | Observe CI run; add real secret and source scans; record blocked build |
 | 4 | Supply-chain trust | Open | SBOM, signed artifact, provenance and deploy verification |
 | 5 | Local enterprise AI | Open | Ingestion, local inference, grounded answers |
 | 6 | AI privacy and evaluation | Open | Tenant isolation, offline egress evidence, labeled evaluation |
@@ -33,7 +33,7 @@ Status as of 2026-12-02. A week is complete only when its working artifact and a
 
 - Zero Trust API, token validation, and policy: 19 local tests passing in the project virtual environment; live OIDC and database integration pending.
 - DevSecOps policy gate: 5 tests passing; synthetic critical finding blocked with exit code 1.
-- Enterprise AI offline retrieval: 4 tests passing against synthetic documents.
+- Enterprise AI offline retrieval: 6 tests passing against synthetic documents. A four-question local baseline measured Recall@1 of 4/4 for both lexical and semantic retrieval; see `projects/privacy-first-enterprise-ai/benchmarks/local-baseline-2026-12-02.md` for limits.
 - AI security retrieval benchmark: 4 of 4 synthetic cases passing; 1 harness test passing.
 - SOC detector: 3 tests passing and one alert emitted for the synthetic fixture.
 - Governance model: 4 tests passing; reproducible illustrative simulation. The sample optimization selects no controls under its stated assumptions.

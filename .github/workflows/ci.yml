@@ -1,0 +1,58 @@
+name: Portfolio checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.13'
+      - name: Install API test dependencies
+        run: |
+          python -m pip install -r projects/zero-trust-cloud-architecture/requirements.txt
+          python -m pip install pytest httpx
+      - name: Zero Trust tests
+        working-directory: projects/zero-trust-cloud-architecture
+        run: python -m pytest -q -p no:cacheprovider tests
+      - name: DevSecOps gate tests
+        working-directory: projects/secure-devsecops-pipeline
+        run: python -m unittest discover -s tests -q
+      - name: Private AI tests
+        working-directory: projects/privacy-first-enterprise-ai
+        run: python -m unittest discover -s tests -q
+      - name: AI security tests
+        working-directory: projects/llm-security-evaluation
+        run: python -m unittest discover -s tests -q
+      - name: SOC tests
+        working-directory: projects/automated-security-operations
+        run: python -m unittest discover -s tests -q
+      - name: Governance tests
+        working-directory: projects/enterprise-ai-governance
+        run: python -m unittest discover -s tests -q
+
+  vulnerability-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan repository dependencies
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: json
+          output: trivy-report.json
+          exit-code: '0'
+      - name: Apply release policy to scan report
+        run: python projects/secure-devsecops-pipeline/src/evaluate_findings.py trivy-report.json

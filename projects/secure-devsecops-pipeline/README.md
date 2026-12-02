@@ -1,6 +1,6 @@
 # Secure DevSecOps pipeline
 
-**Stage:** Initial policy gate. Scanner installation, CI integration, image signing, and deployment enforcement remain open.
+**Stage:** Initial policy gate and CI definition. A GitHub-hosted run, image signing, and deployment enforcement remain open.
 
 This project turns scanner findings into a deterministic release decision. The first gate accepts Trivy-style JSON and fails a build when an unexcepted HIGH or CRITICAL vulnerability is present. It also rejects malformed or incomplete scanner output so an empty or failed scan cannot appear green.
 
@@ -12,6 +12,8 @@ python -m unittest discover -s tests -v
 ```
 
 The sample is intentionally blocked and exits with code 1. This proves the policy decision in a local fixture, not that an actual image has been scanned.
+
+The central repository contains `.github/workflows/ci.yml`, which runs every local test suite and feeds a Trivy filesystem scan into this gate. No GitHub run has been observed yet. Actions are pinned to release commits from the maintainers: [checkout](https://github.com/actions/checkout/releases), [setup-python](https://github.com/actions/setup-python/releases), [Trivy action](https://github.com/aquasecurity/trivy-action/releases).
 
 ## Planned delivery flow
 
