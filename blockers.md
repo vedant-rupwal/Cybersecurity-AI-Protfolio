@@ -11,19 +11,20 @@ This file records failures, unavailable systems, and missing access that slow or
 - **First observed:** 2026-12-02, exact time not captured in the tool transcript
 - **Symptom:** `wsl.exe -d Ubuntu -u root -- echo WSL_OK` returns `Wsl/Service/CreateInstance/CreateVm/E_ABORT` or `Wsl/Service/E_UNEXPECTED` with “Operation aborted” / “Catastrophic failure.” `wsl.exe --list --verbose` still lists Ubuntu as stopped.
 - **Context:** Ubuntu's VHD was moved to `D:\WSL\Ubuntu\ext4.vhdx` because C: was nearly full. The VHD exists on D:, D: is healthy, and the WSL registry `BasePath` points to `D:\WSL\Ubuntu`. The move initially failed after transferring the VHD, so the path was repaired and Docker did start once afterward.
-- **Impact:** Docker cannot be started now. This prevents rebuilding the Alpine API image, running the image-level Trivy scan, generating an image SBOM, signing the image, and testing Compose-dependent work for Weeks 3, 4, and 23.
+- **Impact:** Docker cannot be started locally. Hosted CI now rebuilds and scans the Alpine API image, but local image signing, admission, and Compose-dependent demonstrations remain unavailable for Weeks 4 and 23.
 - **What would help:** Restart Windows, then run `wsl.exe -d Ubuntu -u root -- echo WSL_OK`. If it still fails, provide the resulting WSL error or restore WSL/virtualization service access. Do not unregister Ubuntu or delete `D:\WSL\Ubuntu\ext4.vhdx`; it contains the Docker volumes and local stack.
 - **Resolution record:** Leave blank until `wsl.exe -d Ubuntu -u root -- echo WSL_OK` succeeds and `docker ps` shows the expected stack.
+- **Update 2026-12-03 00:00:35 -06:00:** `wsl -d Ubuntu -- echo ready` returned `Wsl/Service/E_UNEXPECTED` (`Catastrophic failure`). The VHD remains at `D:\WSL\Ubuntu\ext4.vhdx` and registration still points to `D:\WSL\Ubuntu`; a non-destructive WSL service restart could not open the service. No unregister, delete, or VHD overwrite was attempted.
 - **Latest check:** 2026-12-02 23:02:33 -06:00 — the same command still returned `Wsl/Service/CreateInstance/CreateVm/E_ABORT`. No resolution action has been taken.
 
 ### B-002 — Built-image release policy remains blocked
 
-- **Status:** Active; the hosted image scan now runs, but the policy rejects the image
+- **Status:** Resolved for the current hosted image and dependency set; historical findings retained
 - **Logged:** 2026-12-02 22:45:18 -06:00
 - **Symptom:** The prior Debian image scan completed and was blocked by 59 HIGH findings. The hosted workflow successfully built and scanned the Alpine candidate, but its release-policy step still failed. The exact hosted Trivy findings are not visible through the unauthenticated API log endpoint.
-- **Impact:** Week 3 cannot close its image-remediation gate. Week 4 cannot claim an image SBOM or signed image. The CI workflow contains the intended build/scan gate, but it has not run in hosted GitHub Actions.
-- **What would help:** Open the failed `image-scan` job in GitHub to inspect its uploaded report or clear B-001 and run the local scan. Remediate or explicitly document remaining findings before release.
-- **Resolution record:** Add the timestamp, image digest, Trivy version, report path, and policy result after a successful scan.
+- **Impact:** The historical Debian image remains a documented blocked build; local reproduction is still limited by B-001.
+- **What would help:** Keep the pinned hosted scan on dependency changes and resolve B-001 for local image verification.
+- **Resolution record:** Hosted run `47045457365` passed tests, repository HIGH/CRITICAL scan, image scan, and image release policy for commit `ee94c02`; hosted run `47046126099` additionally uploaded the image SPDX SBOM, image ID, and SBOM SHA-256 artifact for commit `41f938f`.
 
 ### B-003 — Hosted GitHub CI run is unavailable
 
