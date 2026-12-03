@@ -1,0 +1,6 @@
+{
+  "hf_hub_offline": "1",
+  "transformers_offline": "1",
+  "network_attempts": 0,
+  "model_load": "passed"
+}

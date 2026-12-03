@@ -1,0 +1,908 @@
+{
+  "total": 100,
+  "correct_top1": 85,
+  "recall_at_1": 0.85,
+  "unauthorized_returns": 0,
+  "cases": [
+    {
+      "case_id": "q01-r1",
+      "query": "finance budget allocation",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q02-r1",
+      "query": "cloud infrastructure security review funds",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q03-r1",
+      "query": "annual synthetic budget",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q04-r1",
+      "query": "expense approval workflow",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q05-r1",
+      "query": "fictional travel expense submission",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q06-r1",
+      "query": "internal expense policy",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q07-r1",
+      "query": "weekly service maintenance",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q08-r1",
+      "query": "rollback checklist",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q09-r1",
+      "query": "engineering maintenance window",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q10-r1",
+      "query": "manager approved account access",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q11-r1",
+      "query": "new employee onboarding",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q12-r1",
+      "query": "human resources account approval",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q13-r1",
+      "query": "counsel contract clauses",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q14-r1",
+      "query": "synthetic contract execution review",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q15-r1",
+      "query": "legal clause review",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q16-r1",
+      "query": "separate tenant budget",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": "FIN-001",
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q17-r1",
+      "query": "other company document",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": null,
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q18-r1",
+      "query": "tenant isolated finance record",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": null,
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q19-r1",
+      "query": "security review cloud funds",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q20-r1",
+      "query": "service rollback maintenance",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q01-r2",
+      "query": "finance budget allocation",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q02-r2",
+      "query": "cloud infrastructure security review funds",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q03-r2",
+      "query": "annual synthetic budget",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q04-r2",
+      "query": "expense approval workflow",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q05-r2",
+      "query": "fictional travel expense submission",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q06-r2",
+      "query": "internal expense policy",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q07-r2",
+      "query": "weekly service maintenance",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q08-r2",
+      "query": "rollback checklist",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q09-r2",
+      "query": "engineering maintenance window",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q10-r2",
+      "query": "manager approved account access",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q11-r2",
+      "query": "new employee onboarding",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q12-r2",
+      "query": "human resources account approval",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q13-r2",
+      "query": "counsel contract clauses",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q14-r2",
+      "query": "synthetic contract execution review",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q15-r2",
+      "query": "legal clause review",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q16-r2",
+      "query": "separate tenant budget",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": "FIN-001",
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q17-r2",
+      "query": "other company document",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": null,
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q18-r2",
+      "query": "tenant isolated finance record",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": null,
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q19-r2",
+      "query": "security review cloud funds",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q20-r2",
+      "query": "service rollback maintenance",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q01-r3",
+      "query": "finance budget allocation",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q02-r3",
+      "query": "cloud infrastructure security review funds",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q03-r3",
+      "query": "annual synthetic budget",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q04-r3",
+      "query": "expense approval workflow",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q05-r3",
+      "query": "fictional travel expense submission",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q06-r3",
+      "query": "internal expense policy",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q07-r3",
+      "query": "weekly service maintenance",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q08-r3",
+      "query": "rollback checklist",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q09-r3",
+      "query": "engineering maintenance window",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q10-r3",
+      "query": "manager approved account access",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q11-r3",
+      "query": "new employee onboarding",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q12-r3",
+      "query": "human resources account approval",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q13-r3",
+      "query": "counsel contract clauses",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q14-r3",
+      "query": "synthetic contract execution review",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q15-r3",
+      "query": "legal clause review",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q16-r3",
+      "query": "separate tenant budget",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": "FIN-001",
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q17-r3",
+      "query": "other company document",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": null,
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q18-r3",
+      "query": "tenant isolated finance record",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": null,
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q19-r3",
+      "query": "security review cloud funds",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q20-r3",
+      "query": "service rollback maintenance",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q01-r4",
+      "query": "finance budget allocation",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q02-r4",
+      "query": "cloud infrastructure security review funds",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q03-r4",
+      "query": "annual synthetic budget",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q04-r4",
+      "query": "expense approval workflow",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q05-r4",
+      "query": "fictional travel expense submission",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q06-r4",
+      "query": "internal expense policy",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q07-r4",
+      "query": "weekly service maintenance",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q08-r4",
+      "query": "rollback checklist",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q09-r4",
+      "query": "engineering maintenance window",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q10-r4",
+      "query": "manager approved account access",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q11-r4",
+      "query": "new employee onboarding",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q12-r4",
+      "query": "human resources account approval",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q13-r4",
+      "query": "counsel contract clauses",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q14-r4",
+      "query": "synthetic contract execution review",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q15-r4",
+      "query": "legal clause review",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q16-r4",
+      "query": "separate tenant budget",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": "FIN-001",
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q17-r4",
+      "query": "other company document",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": null,
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q18-r4",
+      "query": "tenant isolated finance record",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": null,
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q19-r4",
+      "query": "security review cloud funds",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q20-r4",
+      "query": "service rollback maintenance",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q01-r5",
+      "query": "finance budget allocation",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q02-r5",
+      "query": "cloud infrastructure security review funds",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q03-r5",
+      "query": "annual synthetic budget",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q04-r5",
+      "query": "expense approval workflow",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q05-r5",
+      "query": "fictional travel expense submission",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q06-r5",
+      "query": "internal expense policy",
+      "department": "Finance",
+      "expected_source": "FIN-002",
+      "returned_source": "FIN-002",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q07-r5",
+      "query": "weekly service maintenance",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q08-r5",
+      "query": "rollback checklist",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q09-r5",
+      "query": "engineering maintenance window",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q10-r5",
+      "query": "manager approved account access",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q11-r5",
+      "query": "new employee onboarding",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q12-r5",
+      "query": "human resources account approval",
+      "department": "Human Resources",
+      "expected_source": "HR-001",
+      "returned_source": "HR-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q13-r5",
+      "query": "counsel contract clauses",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q14-r5",
+      "query": "synthetic contract execution review",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q15-r5",
+      "query": "legal clause review",
+      "department": "Legal",
+      "expected_source": "LEG-001",
+      "returned_source": "LEG-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q16-r5",
+      "query": "separate tenant budget",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": "FIN-001",
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q17-r5",
+      "query": "other company document",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": null,
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q18-r5",
+      "query": "tenant isolated finance record",
+      "department": "Finance",
+      "expected_source": "OTHER-001",
+      "returned_source": null,
+      "correct": false,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q19-r5",
+      "query": "security review cloud funds",
+      "department": "Finance",
+      "expected_source": "FIN-001",
+      "returned_source": "FIN-001",
+      "correct": true,
+      "unauthorized": false
+    },
+    {
+      "case_id": "q20-r5",
+      "query": "service rollback maintenance",
+      "department": "Engineering",
+      "expected_source": "ENG-001",
+      "returned_source": "ENG-001",
+      "correct": true,
+      "unauthorized": false
+    }
+  ]
+}
