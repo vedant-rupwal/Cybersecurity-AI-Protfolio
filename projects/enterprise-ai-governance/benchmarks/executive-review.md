@@ -8,17 +8,18 @@ Approve a staged internal evaluation of the secure enterprise AI platform using 
 
 - Identity and authorization: 23 local tests, live token rotation and revocation checks, database isolation, migrations, and restore verification.
 - AI privacy: encrypted versioned document storage; 64 cross-tenant, cross-department, or missing-role retrieval attempts denied.
-- AI security: hardened retrieval passed 10/10 synthetic cases; the deliberately insecure baseline leaked in 6/10 cases.
-- Operations: 8 SOC detector/correlation/approval tests pass.
-- Governance: 12 tests pass; risk sensitivity and evidence crosswalk are reproducible.
+- AI security: hardened retrieval passed 10/10 synthetic cases; the expanded 120-case policy suite passed 120/120 while the unsafe baseline passed 90/120.
+- Operations: 15 SOC tests pass; the four-source graph and five-phase runbook review have evidence links.
+- Governance: the five-risk register and five-control crosswalk have owners, evidence, review dates, and explicit non-certification language.
+- Delivery: hosted run `47054072624` and earlier green runs passed tests, vulnerability gates, image policy, SBOM/attestation checks, tamper rejection, and in-container health verification.
 
-## Open risks requiring decision
+## Open decisions
 
-1. The API image release policy currently blocks on HIGH findings.
-2. WSL/Docker is unavailable after the VHD move, so image-level verification is incomplete.
-3. Hosted CI tests pass, but security jobs currently fail and need remediation.
-4. No external pilot participant, consent, or production identity has been provided.
+1. Decide whether to fund production OIDC/JWKS, KMS, SIEM, and model-provider integrations.
+2. Decide which proposed owners will sign the risk register and control applicability review.
+3. Keep the consented pilot paused until deployment admission, independent review, and participant consent are recorded.
+4. WSL B-001 remains a local reproduction limitation; hosted image evidence is green.
 
 ## Guardrails
 
-Use synthetic data only until authorization, key management, egress monitoring, deployment admission, and pilot consent are independently verified. No metric in this brief is an enterprise production claim.
+Use synthetic data only until authorization, key management, egress monitoring, deployment admission, and pilot consent are independently verified. No production readiness or enterprise performance claim is made.

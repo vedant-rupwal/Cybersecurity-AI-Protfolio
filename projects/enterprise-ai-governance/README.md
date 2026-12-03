@@ -24,4 +24,6 @@ The example assumes a 10% annual significant-incident probability, a triangular 
 
 Run `python benchmarks/quantitative_review.py` for seeded loss-distribution sensitivity and `python benchmarks/budget_optimization.py` for constrained control portfolios. These are transparent illustrative scenarios, not calibrated forecasts or approved budgets.
 
+Run `python benchmarks/compliance_review.py` and `python benchmarks/executive_review_check.py` to validate the owned crosswalk and decision-brief readiness. They produce evidence inventories, not certifications or approvals.
+
 `src/economics.py` calculates six separate illustrative business cases from the pasted plan. The productivity cases value recovered time, not guaranteed cash savings. The AI security case uses hypothetical incident probabilities. The governance case uses invented control costs and efficacy. These cases overlap and **must not be summed** into a platform-wide benefit.

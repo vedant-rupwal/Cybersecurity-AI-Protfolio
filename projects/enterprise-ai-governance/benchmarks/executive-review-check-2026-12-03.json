@@ -1,0 +1,15 @@
+{
+  "suite": "executive-review-readiness-v1",
+  "generated_at": "2026-12-03T01:11:16-06:00",
+  "checks": {
+    "Decision requested": true,
+    "Current evidence": true,
+    "Open decisions": true,
+    "Guardrails": true,
+    "No production readiness": true
+  },
+  "passed": true,
+  "limitations": [
+    "This is a prepared decision brief; no executive approval or pilot authorization has occurred"
+  ]
+}

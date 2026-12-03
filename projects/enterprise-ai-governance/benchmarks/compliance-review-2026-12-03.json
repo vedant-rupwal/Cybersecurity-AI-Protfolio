@@ -1,0 +1,12 @@
+{
+  "suite": "evidence-crosswalk-review-v1",
+  "generated_at": "2026-12-03T01:11:29-06:00",
+  "controls": 5,
+  "evidence_complete": 5,
+  "metadata_complete": 5,
+  "certification_claim": false,
+  "passed": true,
+  "limitations": [
+    "framework applicability and control-owner signoff remain human decisions; this is not an audit or certification"
+  ]
+}
