@@ -19,9 +19,11 @@ The enterprise AI project is the proposed commercial flagship. The sequence abov
 
 ## Status
 
+Weeks 1–12 now have timestamped local or hosted milestone evidence, including six publication-ready case studies and a safe demo index. Weeks 13–24 remain staged hardening work; no production readiness or enterprise performance claims are made.
+
 **Early local prototypes exist across all six tracks.** Weeks 1–2 are complete as local milestones using Docker Engine in Ubuntu WSL2. The Zero Trust stack passes live Keycloak access, logout, privilege-change, and signing-key rotation checks, with migrations and backup/restore verified. Live CI scanning, local model inference, broader deployment, and later security outcomes remain open. No production readiness or enterprise performance claims are made.
 
-See [roadmap.md](roadmap.md) for milestones and [progress.md](progress.md) for the 24-week evidence tracker.
+See [roadmap.md](roadmap.md) for milestones, [progress.md](progress.md) for the 24-week evidence tracker, and [case-studies/README.md](case-studies/README.md) for the six publication-ready case studies. Safe reproducible commands are collected in [demos.md](demos.md).
 
 ## Working principles
 
