@@ -179,6 +179,21 @@ jobs:
           --repo "$GITHUB_REPOSITORY"
           --signer-repo "$GITHUB_REPOSITORY"
           --format json > sbom-attestation-verification.json
+      - name: Attest image identity evidence
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: image-id.txt
+      - name: Verify image identity admission
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify image-id.txt --repo "$GITHUB_REPOSITORY" --signer-repo "$GITHUB_REPOSITORY" --format json > image-id-attestation-verification.json
+          cp image-id.txt image-id-unsigned.txt
+          printf '\n' >> image-id-unsigned.txt
+          if gh attestation verify image-id-unsigned.txt --repo "$GITHUB_REPOSITORY" --signer-repo "$GITHUB_REPOSITORY"; then
+            echo 'unsigned or modified image identity unexpectedly passed admission' >&2
+            exit 1
+          fi
       - name: Upload image SBOM evidence
         if: always()
         uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
@@ -189,6 +204,7 @@ jobs:
             image-id.txt
             image-sbom.sha256
             sbom-attestation-verification.json
+            image-id-attestation-verification.json
             deployment-smoke.txt
             container-smoke.log
             container-smoke.inspect.json
