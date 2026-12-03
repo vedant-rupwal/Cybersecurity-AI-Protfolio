@@ -5,7 +5,7 @@ from __future__ import annotations
 import jwt
 from fastapi import HTTPException
 
-from retrieve import Principal
+from retrieve import VerifiedPrincipal
 
 
 class JwtIdentityVerifier:
@@ -14,7 +14,7 @@ class JwtIdentityVerifier:
         self.issuer = issuer
         self.audience = audience
 
-    def authenticate(self, token: str) -> Principal:
+    def authenticate(self, token: str) -> VerifiedPrincipal:
         try:
             claims = jwt.decode(
                 token,
@@ -38,4 +38,10 @@ class JwtIdentityVerifier:
             or any(not isinstance(role, str) for role in roles)
         ):
             raise HTTPException(status_code=401, detail="Invalid identity claims")
-        return Principal(tenant, department, frozenset(roles))
+        return VerifiedPrincipal.from_verified_claims(
+            tenant=tenant,
+            department=department,
+            roles=frozenset(roles),
+            issuer=self.issuer,
+            subject=claims["sub"],
+        )

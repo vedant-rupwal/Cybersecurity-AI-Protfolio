@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from api import create_app
 from document_store import DocumentStore
-from retrieve import Principal
+from retrieve import Principal, VerifiedPrincipal
 
 
 class FakeVerifier:
@@ -27,9 +27,18 @@ class ApiTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.store = DocumentStore(Path(self.temp.name) / "documents.db", {"alpha": Fernet.generate_key()}.__getitem__)
-        self.editor = Principal("alpha", "Finance", frozenset({"editor", "reader"}))
-        self.reader = Principal("alpha", "Finance", frozenset({"reader"}))
-        self.engineer = Principal("alpha", "Engineering", frozenset({"reader"}))
+        self.editor = VerifiedPrincipal.from_verified_claims(
+            tenant="alpha", department="Finance", roles=frozenset({"editor", "reader"}),
+            issuer="https://identity.example.test/realms/demo", subject="editor",
+        )
+        self.reader = VerifiedPrincipal.from_verified_claims(
+            tenant="alpha", department="Finance", roles=frozenset({"reader"}),
+            issuer="https://identity.example.test/realms/demo", subject="reader",
+        )
+        self.engineer = VerifiedPrincipal.from_verified_claims(
+            tenant="alpha", department="Engineering", roles=frozenset({"reader"}),
+            issuer="https://identity.example.test/realms/demo", subject="engineer",
+        )
         self.verifier = FakeVerifier({"editor-token": self.editor, "reader-token": self.reader, "engineer-token": self.engineer})
         self.client = TestClient(create_app(self.store, self.verifier))
 
@@ -37,6 +46,12 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.get("/healthz").status_code, 200)
         self.assertEqual(self.client.get("/documents").status_code, 401)
         self.assertEqual(self.client.get("/documents", headers={"Authorization": "Bearer no"}).status_code, 401)
+
+    def test_api_rejects_unverified_principal_from_injected_verifier(self):
+        forged = Principal("alpha", "Finance", frozenset({"reader"}))
+        client = TestClient(create_app(self.store, FakeVerifier({"forged-token": forged})))
+        response = client.get("/documents", headers={"Authorization": "Bearer forged-token"})
+        self.assertEqual(response.status_code, 401)
 
     def test_authenticated_reader_sees_only_authorized_documents(self):
         self.store.put(self.editor, "FIN-1", "Budget", "Finance-only budget")

@@ -9,13 +9,13 @@ from pydantic import BaseModel
 
 from document_store import DocumentStore
 from answer import grounded_answer
-from retrieve import Principal, search
+from retrieve import Principal, VerifiedPrincipal, search
 
 
 class IdentityVerifier(Protocol):
     """Validated identity boundary; implementations must verify the bearer token."""
 
-    def authenticate(self, token: str) -> Principal: ...
+    def authenticate(self, token: str) -> VerifiedPrincipal: ...
 
 
 class DocumentInput(BaseModel):
@@ -36,7 +36,7 @@ def create_app(store: DocumentStore, verifier: IdentityVerifier) -> FastAPI:
             principal = verifier.authenticate(token)
         except Exception as exc:  # verifier failures are an authentication denial
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid identity") from exc
-        if not isinstance(principal, Principal):
+        if not isinstance(principal, VerifiedPrincipal):
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid identity")
         return principal
 

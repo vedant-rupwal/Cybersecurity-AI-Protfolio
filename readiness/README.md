@@ -5,6 +5,7 @@ This directory is the auditable program package for advancing the five AI/cybers
 ## Current artifacts
 
 - [Baseline assessment](baseline-assessment-2026-12-03.md)
+- [Priority-0 remediation evidence](remediation-phase-2026-12-03.md)
 - [Prioritized gap register](gap-register.json)
 - [User-supplied reviewer assessment](../projects/enterprise-ai-governance/benchmarks/review-assessment-2026-12-03.md)
 - [Remediation tracker](../projects/enterprise-ai-governance/benchmarks/review-remediation-tracker-2026-12-03.md)

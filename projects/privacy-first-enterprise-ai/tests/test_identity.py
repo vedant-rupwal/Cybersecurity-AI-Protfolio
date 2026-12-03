@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from identity import JwtIdentityVerifier
 from key_provider import ManagedTenantKeyProvider, TenantKeyProvider
 from cryptography.fernet import Fernet
+from retrieve import VerifiedPrincipal
 
 
 class IdentityAndKeyTests(unittest.TestCase):
@@ -36,6 +37,11 @@ class IdentityAndKeyTests(unittest.TestCase):
     def test_signed_token_produces_bounded_principal(self):
         principal = self.verifier.authenticate(self.token())
         self.assertEqual((principal.tenant, principal.department), ("alpha", "Finance"))
+        self.assertIsInstance(principal, VerifiedPrincipal)
+
+    def test_verified_principal_cannot_be_constructed_without_verifier_proof(self):
+        with self.assertRaises(ValueError):
+            VerifiedPrincipal("alpha", "Finance", frozenset({"reader"}), self.issuer, "user-1")
 
     def test_wrong_key_and_missing_claim_are_rejected(self):
         attacker = rsa.generate_private_key(public_exponent=65537, key_size=2048)

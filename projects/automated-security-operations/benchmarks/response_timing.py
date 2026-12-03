@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from playbook import contain
+from playbook import ApprovalAuthority, contain
 from response import timing
 
 
@@ -22,6 +22,7 @@ def percentile(values: list[float], fraction: float) -> float:
 
 def main() -> None:
     base = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
+    authority = ApprovalAuthority(b"synthetic-approval-secret", {"soc-approver"})
     cases = []
     for index, (detect, approve, contain_delay) in enumerate([(4, 35, 3), (7, 50, 4), (3, 20, 2), (9, 65, 5), (5, 40, 3)], 1):
         signal = base + timedelta(minutes=index)
@@ -29,7 +30,8 @@ def main() -> None:
         approved = detected + timedelta(seconds=approve)
         contained = approved + timedelta(seconds=contain_delay)
         incident = {"incident_id": f"INC-runbook-{index}"}
-        decision = contain(incident, f"APPROVED:{incident['incident_id']}")
+        approval = authority.issue(incident["incident_id"], "soc-approver", now=approved)
+        decision = contain(incident, approval, authority, now=contained)
         phases = timing(signal.isoformat(), detected.isoformat(), approved.isoformat(), contained.isoformat())
         cases.append({"incident_id": incident["incident_id"], **phases, "containment_changed": decision["changed"]})
     total = [case["total_latency_seconds"] for case in cases]
@@ -45,7 +47,9 @@ def main() -> None:
             "all_containment_decisions_changed": all(case["containment_changed"] for case in cases),
         },
         "passed": len(cases) == 5 and all(case["containment_changed"] for case in cases),
-        "limitations": ["synthetic timestamps; approval is simulated; no SIEM or production responder was contacted"],
+        "limitations": [
+            "synthetic timestamps and HMAC approval authority; no SIEM, durable replay store, or production responder was contacted",
+        ],
     }
     stamp = datetime.now().astimezone().strftime("%Y-%m-%d")
     (ROOT / "benchmarks" / f"response-timing-{stamp}.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

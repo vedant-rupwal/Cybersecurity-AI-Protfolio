@@ -1,6 +1,6 @@
 {
   "suite": "approval-gated-response-timing-v1",
-  "generated_at": "2026-12-03T00:52:03-06:00",
+  "generated_at": "2026-12-03T12:09:17-06:00",
   "cases": [
     {
       "incident_id": "INC-runbook-1",
@@ -72,6 +72,6 @@
   },
   "passed": true,
   "limitations": [
-    "synthetic timestamps; approval is simulated; no SIEM or production responder was contacted"
+    "synthetic timestamps and HMAC approval authority; no SIEM, durable replay store, or production responder was contacted"
   ]
 }

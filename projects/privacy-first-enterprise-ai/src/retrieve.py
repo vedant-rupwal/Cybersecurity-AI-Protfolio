@@ -3,7 +3,7 @@
 import json
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "documents.json"
@@ -14,6 +14,47 @@ class Principal:
     tenant: str
     department: str
     roles: frozenset[str]
+
+
+_VERIFIED_PRINCIPAL_SENTINEL = object()
+
+
+@dataclass(frozen=True)
+class VerifiedPrincipal(Principal):
+    """A principal created only after a trusted identity verifier succeeds.
+
+    Plain ``Principal`` values remain useful for offline retrieval benchmarks,
+    but the HTTP API accepts only this provenance-carrying subtype.  The
+    private construction proof prevents accidental use of this type as a
+    convenience data container without passing through an identity boundary.
+    """
+
+    issuer: str
+    subject: str
+    _proof: object = field(default=None, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        if self._proof is not _VERIFIED_PRINCIPAL_SENTINEL:
+            raise ValueError("VerifiedPrincipal must be created by a verifier")
+
+    @classmethod
+    def from_verified_claims(
+        cls,
+        *,
+        tenant: str,
+        department: str,
+        roles: frozenset[str],
+        issuer: str,
+        subject: str,
+    ) -> "VerifiedPrincipal":
+        return cls(
+            tenant,
+            department,
+            roles,
+            issuer,
+            subject,
+            _proof=_VERIFIED_PRINCIPAL_SENTINEL,
+        )
 
 
 def tokenize(value: str) -> set[str]:

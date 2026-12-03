@@ -5,7 +5,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import HTTPException
 
-from app.auth import validate_provider_urls, verify_token
+from app.auth import validate_provider_urls, validate_redirect_uris, verify_token
 
 
 @pytest.fixture(scope="module")
@@ -84,7 +84,12 @@ def test_rejects_missing_department(keys):
 ])
 def test_rejects_untrusted_provider_endpoints(jwks_url, introspection_url):
     with pytest.raises(HTTPException) as error:
-        validate_provider_urls("http://localhost:8080/realms/demo", jwks_url, introspection_url)
+        validate_provider_urls(
+            "http://localhost:8080/realms/demo",
+            jwks_url,
+            introspection_url,
+            trusted_hosts={"localhost", "identity"},
+        )
     assert error.value.status_code == 503
 
 
@@ -93,4 +98,62 @@ def test_accepts_local_provider_endpoints():
         "http://localhost:8080/realms/demo",
         "http://identity:8080/realms/demo/protocol/openid-connect/certs",
         "http://identity:8080/realms/demo/protocol/openid-connect/token/introspect",
+        trusted_hosts={"localhost", "identity"},
+    )
+
+
+def test_requires_explicit_trusted_host_allowlist():
+    with pytest.raises(HTTPException) as error:
+        validate_provider_urls(
+            "http://localhost:8080/realms/demo",
+            "http://identity:8080/realms/demo/protocol/openid-connect/certs",
+            "http://identity:8080/realms/demo/protocol/openid-connect/token/introspect",
+            trusted_hosts=set(),
+        )
+    assert error.value.status_code == 503
+
+
+def test_production_provider_requires_https():
+    with pytest.raises(HTTPException) as error:
+        validate_provider_urls(
+            "http://localhost:8080/realms/demo",
+            "http://identity:8080/realms/demo/protocol/openid-connect/certs",
+            "http://identity:8080/realms/demo/protocol/openid-connect/token/introspect",
+            trusted_hosts={"localhost", "identity"},
+            require_https=True,
+        )
+    assert error.value.status_code == 503
+
+
+def test_rejects_introspection_userinfo():
+    with pytest.raises(HTTPException) as error:
+        validate_provider_urls(
+            "http://localhost:8080/realms/demo",
+            "http://identity:8080/realms/demo/protocol/openid-connect/certs",
+            "http://user:pass@identity:8080/realms/demo/protocol/openid-connect/token/introspect",
+            trusted_hosts={"localhost", "identity"},
+        )
+    assert error.value.status_code == 503
+
+
+def test_redirect_validation_rejects_wildcard_and_untrusted_hosts():
+    with pytest.raises(HTTPException):
+        validate_redirect_uris(
+            ["https://app.example.test/*"],
+            trusted_hosts={"app.example.test"},
+            require_https=True,
+        )
+    with pytest.raises(HTTPException):
+        validate_redirect_uris(
+            ["https://attacker.example.test/callback"],
+            trusted_hosts={"app.example.test"},
+            require_https=True,
+        )
+
+
+def test_redirect_validation_accepts_exact_https_uri():
+    validate_redirect_uris(
+        ["https://app.example.test/oidc/callback"],
+        trusted_hosts={"app.example.test"},
+        require_https=True,
     )

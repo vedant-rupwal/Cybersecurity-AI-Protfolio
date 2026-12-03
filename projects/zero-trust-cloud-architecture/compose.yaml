@@ -14,6 +14,7 @@ services:
       identity:
         condition: service_started
     environment:
+      APP_ENV: ${APP_ENV:-development}
       DB_HOST: db
       DB_NAME: enterprise_demo
       DB_USER: demo_app
@@ -24,6 +25,7 @@ services:
       OIDC_INTROSPECTION_URL: http://identity:8080/realms/portfolio/protocol/openid-connect/token/introspect
       OIDC_CLIENT_ID: zero-trust-api
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?Set OIDC_CLIENT_SECRET in .env}
+      OIDC_TRUSTED_HOSTS: ${OIDC_TRUSTED_HOSTS:-localhost,identity,127.0.0.1}
     restart: unless-stopped
 
   migrate:
