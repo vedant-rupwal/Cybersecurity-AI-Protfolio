@@ -44,6 +44,16 @@ Get-FileHash -Algorithm SHA256 datasets/lanl/netflow_day-02.bz2
 | Integrity | Hashes available before analysis | Both SHA-256 values recorded in the manifest |
 | Application safety | No production ingestion | No decompression, model upload, or project-fixture import performed |
 
+## Bounded readability check
+
+At `2026-12-03 13:25:06 -06:00`, the following command read exactly three lines from each compressed file without writing decompressed output:
+
+```powershell
+python -c "import bz2; p='datasets/lanl/wls_day-02.bz2'; f=bz2.open(p,'rt',encoding='utf-8',errors='replace'); lines=[f.readline() for _ in range(3)]; f.close(); print('wls',sum(bool(x) for x in lines),[x.count(',')+1 for x in lines],sum(len(x.encode()) for x in lines)); p='datasets/lanl/netflow_day-02.bz2'; f=bz2.open(p,'rt',encoding='utf-8',errors='replace'); lines=[f.readline() for _ in range(3)]; f.close(); print('netflow',sum(bool(x) for x in lines),[x.count(',')+1 for x in lines],sum(len(x.encode()) for x in lines))"
+```
+
+Observed output: `wls 3 [10, 10, 10] 747` and `netflow 3 [11, 11, 11] 216`. This is a bounded readability check, not full decompression, schema validation, or production-ingestion evidence.
+
 ## Classification, retention, and residual risk
 
 - Classification: `restricted_research_dataset`; compressed public-release sample, not customer data.

@@ -105,6 +105,7 @@ This file records failures, unavailable systems, and missing access that slow or
 - **Evidence:** `readiness/datasets/acquisition-assessment-2026-12-03.md`, `readiness/datasets/manifest.json`, and `readiness/datasets/authorization-record-2026-12-03.md`.
 - **Update 2026-12-03 13:19:20 -06:00:** The user-supplied Imperial College mirror was reachable without bypassing the publisher form. One WLS day and one NetFlow day were downloaded into ignored `datasets/lanl/` storage and hashed. The original LANL 2015 corpus and CIC-IDS2017 remain source-gated; the Hugging Face mirror was not downloaded.
 - **Additional evidence:** `readiness/datasets/lanl-sample-assessment-2026-12-03.md`.
+- **Update 2026-12-03 13:25:06 -06:00:** A bounded read of three lines per downloaded archive succeeded: WLS records had 10 fields each and NetFlow records had 11 fields each. Hosted run `47184111986` for commit `40d4414` also passed `tests`, `vulnerability-scan`, and `image-scan`. This resolves the sample-readability check only; the LANL 2015/CIC source-terms gate and Hugging Face provenance review remain open.
 - **Resolution record:** Not resolved. User authorization is recorded, but publisher forms/source controls remain outstanding.
 
 ## Resolved blockers
