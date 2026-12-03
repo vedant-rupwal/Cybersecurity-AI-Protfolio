@@ -18,4 +18,6 @@ The example assumes a 10% annual significant-incident probability, a triangular 
 
 `src/sensitivity.py` evaluates the control choice across a reproducible 2×2 probability/loss grid. The local check confirms that expected loss responds monotonically to higher assumptions and that repeated runs are identical. See [the sensitivity report](benchmarks/sensitivity-2026-12-02.md).
 
+`src/compliance.py` checks a versioned evidence crosswalk without asserting certification. See [the monitoring report](benchmarks/compliance-monitoring-2026-12-02.md), [the executive brief](benchmarks/executive-review.md), and [the pilot protocol](benchmarks/pilot-protocol.md).
+
 `src/economics.py` calculates six separate illustrative business cases from the pasted plan. The productivity cases value recovered time, not guaranteed cash savings. The AI security case uses hypothetical incident probabilities. The governance case uses invented control costs and efficacy. These cases overlap and **must not be summed** into a platform-wide benefit.

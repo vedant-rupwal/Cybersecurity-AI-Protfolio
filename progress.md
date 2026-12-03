@@ -56,10 +56,10 @@ After each material action, record `YYYY-MM-DD HH:mm:ss zzz`, the week number, t
 | 18 | SOC validation | Open | False-positive study, containment safety and runbooks |
 | 19 | Quantitative governance | Open | Sensitivity analysis, risk distributions, control evidence |
 | 20 | Budget optimization | Open | Validated costs, dependencies and constrained decisions |
-| 21 | Compliance monitoring | Open | Versioned control crosswalk and automated evidence capture |
-| 22 | Executive review | Open | Reviewed risk register, roadmap and executive presentation |
-| 23 | Integrated deployment | Open | End-to-end system, threat review, load and restore tests |
-| 24 | Pilot and final evidence | Open | Pilot consent, measured adoption, cost, quality and outcomes |
+| 21 | Compliance monitoring | In progress | Human applicability review and control-owner signoff; local evidence checker exists |
+| 22 | Executive review | In progress | Reviewed risk register and presentation; executive brief drafted |
+| 23 | Integrated deployment | In progress | Docker/WSL recovery, image gate, end-to-end load and restore verification |
+| 24 | Pilot and final evidence | In progress | External participant consent and measured pilot outcomes |
 
 ## Current measured local evidence
 
@@ -70,6 +70,7 @@ After each material action, record `YYYY-MM-DD HH:mm:ss zzz`, the week number, t
 - AI security benchmark: 10 synthetic retrieval-boundary cases compared an insecure baseline (4/10 passed, 6 cases with forbidden returns) with the hardened retriever (10/10 passed, zero forbidden returns). This does not yet cover generated output, tool execution, or a deployed model. See `projects/llm-security-evaluation/benchmarks/security-benchmark-2026-12-02.md`.
 - SOC correlation: existing detector plus multi-source correlation and approval-gated containment tests pass locally. Identity/privilege and AI/database signals correlate only for the same actor inside a 15-minute window; wrong or missing approvals do not change state. See `projects/automated-security-operations/benchmarks/correlation-response-2026-12-02.md`.
 - Governance sensitivity: the illustrative risk model now has a deterministic 2×2 probability/loss sensitivity grid with monotonicity and repeatability tests. The assumptions remain synthetic and uncalibrated. See `projects/enterprise-ai-governance/benchmarks/sensitivity-2026-12-02.md`.
+- Governance delivery: a five-control evidence crosswalk, executive review brief, and consented-pilot protocol are now versioned. The crosswalk reports evidence presence only and explicitly avoids certification claims; no external pilot has occurred.
 - AI security retrieval benchmark: 4 of 4 synthetic cases passing; 1 harness test passing.
 - SOC detector: 4 tests passing, one alert emitted for the fixture, and 4/4 controlled synthetic scenarios matching their expected alert counts.
 - Governance model: 8 tests passing; reproducible illustrative simulation and six economic scenarios. The first risk-model sample selects no controls under its assumptions, while the separate governance economics scenario selects two under different assumptions.
