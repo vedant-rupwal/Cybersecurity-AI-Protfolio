@@ -11,10 +11,14 @@ VALID_SEVERITIES = {"LOW", "MEDIUM", "HIGH", "CRITICAL"}
 def blocked_findings(report: object) -> list[str]:
     if not isinstance(report, dict) or report.get("SchemaVersion") not in (2,):
         raise ValueError("Unsupported or missing scanner schema")
+    if "Results" not in report:
+        raise ValueError("Missing scanner results")
     results = report.get("Results")
-    # Trivy emits an empty Results list for a clean scan and may represent a
-    # target with no findings as `Vulnerabilities: null`. Both are valid scan
-    # evidence and must not be confused with a malformed report.
+    # Trivy emits `Results: null` or an empty Results list for a clean scan and
+    # may represent a target with no findings as `Vulnerabilities: null`.
+    # These are valid scan evidence, not malformed reports.
+    if results is None:
+        results = []
     if not isinstance(results, list):
         raise ValueError("Missing scanner results")
     blocked: list[str] = []

@@ -17,6 +17,7 @@ class PolicyTests(unittest.TestCase):
 
     def test_allows_clean_trivy_report(self):
         self.assertEqual(blocked_findings({"SchemaVersion": 2, "Results": []}), [])
+        self.assertEqual(blocked_findings({"SchemaVersion": 2, "Results": None}), [])
         self.assertEqual(
             blocked_findings({"SchemaVersion": 2, "Results": [{"Target": "requirements.txt", "Vulnerabilities": None}]}),
             [],

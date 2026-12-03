@@ -2,7 +2,9 @@ FROM python:3.13-alpine
 
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN apk upgrade --no-cache \
+    && pip install --no-cache-dir -r requirements.txt \
+    && pip uninstall -y pip setuptools
 COPY app ./app
 COPY database/migrate.py ./database/migrate.py
 COPY database/migrations ./database/migrations
