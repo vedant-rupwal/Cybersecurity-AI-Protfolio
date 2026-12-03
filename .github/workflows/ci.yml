@@ -104,8 +104,14 @@ jobs:
           cleanup() { docker rm --force portfolio-api-smoke >/dev/null 2>&1 || true; }
           trap cleanup EXIT
           set +e
-          curl --noproxy '*' --retry 60 --retry-delay 2 --retry-connrefused --fail --silent http://127.0.0.1:18000/healthz > healthz.json
-          health_status=$?
+          health_status=1
+          for attempt in $(seq 1 60); do
+            if docker exec portfolio-api-smoke python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2).read().decode())" > healthz.json 2>healthz.error; then
+              health_status=0
+              break
+            fi
+            sleep 2
+          done
           set -e
           docker logs portfolio-api-smoke > container-smoke.log 2>&1 || true
           docker inspect portfolio-api-smoke > container-smoke.inspect.json 2>&1 || true
@@ -113,6 +119,7 @@ jobs:
           echo "::error title=Container state::$state_summary"
           if [ "$health_status" -ne 0 ]; then
             cat container-smoke.log >&2
+            cat healthz.error >&2 || true
             cat container-smoke.inspect.json >&2
             log_summary="$(tr '\n' ' ' < container-smoke.log | cut -c1-4000)"
             echo "::error title=Container startup log::$log_summary"
