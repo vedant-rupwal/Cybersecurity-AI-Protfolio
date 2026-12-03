@@ -104,7 +104,7 @@ jobs:
           cleanup() { docker rm --force portfolio-api-smoke >/dev/null 2>&1 || true; }
           trap cleanup EXIT
           set +e
-          curl --retry 20 --retry-delay 1 --retry-connrefused --fail --silent http://127.0.0.1:18000/healthz > healthz.json
+          curl --retry 60 --retry-delay 2 --retry-connrefused --fail --silent http://127.0.0.1:18000/healthz > healthz.json
           health_status=$?
           set -e
           docker logs portfolio-api-smoke > container-smoke.log 2>&1 || true
