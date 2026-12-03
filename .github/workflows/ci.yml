@@ -149,6 +149,7 @@ jobs:
           docker run --detach --name sovereign-platform-smoke \
             --publish 18001:8000 \
             --env PLATFORM_AUTH_SECRET=ci-only-secret-0123456789abcdef0123456789abcdef \
+            --volume sovereign-platform-state-ci:/var/lib/sovereign-platform \
             --read-only --tmpfs /tmp \
             --cap-drop ALL --security-opt no-new-privileges:true \
             sovereign-security-platform:ci
