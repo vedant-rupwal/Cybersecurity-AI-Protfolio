@@ -99,8 +99,12 @@ def test_bootstrap_token_is_signed_and_expiry_is_enforced() -> None:
     secret = "s" * 32
     token = mint_bootstrap_token(subject="operator-1", tenant_id="tenant-a", roles={"operator"}, secret=secret, now=100)
     assert verify_bootstrap_token(token, secret, now=101).subject == "operator-1"
+    encoded, signature_b64 = token.split(".", 1)
+    signature = bytearray(base64.urlsafe_b64decode(signature_b64 + "=" * (-len(signature_b64) % 4)))
+    signature[0] ^= 0x01
+    tampered_token = encoded + "." + base64.urlsafe_b64encode(signature).rstrip(b"=").decode("ascii")
     with pytest.raises(Exception, match="invalid"):
-        verify_bootstrap_token(token[:-1] + ("A" if token[-1] != "A" else "B"), secret, now=101)
+        verify_bootstrap_token(tampered_token, secret, now=101)
     with pytest.raises(Exception, match="invalid"):
         verify_bootstrap_token(token, secret, now=1000)
 
@@ -235,7 +239,13 @@ def test_customer_key_encrypts_persisted_job_fields_and_detects_tampering(tmp_pa
     assert restored.target == "repo:internal"
     restored_plane.close()
     tampered = json.loads(raw)
-    tampered["target_enc"] = tampered["target_enc"][:-1] + ("A" if tampered["target_enc"][-1] != "A" else "B")
+    # Flip a decoded ciphertext byte rather than changing a Base64 character.
+    # The final Base64 character can contain unused padding bits, so changing
+    # it is not guaranteed to modify the authenticated value across runtimes.
+    prefix, version, key_id, nonce_b64, ciphertext_b64 = tampered["target_enc"].split(":", 4)
+    ciphertext = bytearray(base64.urlsafe_b64decode(ciphertext_b64 + "=" * (-len(ciphertext_b64) % 4)))
+    ciphertext[0] ^= 0x01
+    tampered["target_enc"] = ":".join((prefix, version, key_id, nonce_b64, base64.urlsafe_b64encode(ciphertext).rstrip(b"=").decode("ascii")))
     with sqlite3.connect(database) as connection:
         connection.execute("UPDATE control_jobs SET job_json = ? WHERE job_id = ?", (json.dumps(tampered), created.job_id))
         connection.commit()
