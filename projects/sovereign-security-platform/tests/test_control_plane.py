@@ -17,6 +17,8 @@ from app.telemetry import SourceIdentity, TelemetryEnvelope
 from app.inference import InferenceRejected, LocalInferenceGateway, ModelProfile
 from app.oidc import validate_provider_urls
 from fastapi import HTTPException
+from app.connectors import CollectionBatch, CollectionRecord, ConnectorRegistry, ConnectorSpec
+from app.sandbox import SandboxRejected, SandboxPlan, ToolCatalog, ToolSpec
 
 
 OPERATOR = Actor("operator-1", "tenant-a", frozenset({"operator"}))
@@ -172,6 +174,45 @@ def test_oidc_provider_urls_require_matching_trusted_https_endpoints() -> None:
             trusted_hosts={"id.example.invalid"},
             require_https=True,
         )
+
+
+def test_connector_registry_is_read_only_and_feeds_signed_telemetry() -> None:
+    value = plane()
+    private = Ed25519PrivateKey.generate()
+    public = private.public_key().public_bytes_raw()
+    admin = Actor("admin-1", "tenant-a", frozenset({"admin"}))
+    value.register_source(admin, SourceIdentity("collector-1", "tenant-a", public, frozenset({"telemetry.read"})))
+    envelope = TelemetryEnvelope("collector-1", 1, "dns.lookup", "2026-12-03T00:00:00Z", "internal", "a" * 64)
+    signature = base64.b64encode(private.sign(envelope.canonical_bytes())).decode("ascii")
+
+    class FixtureConnector:
+        spec = ConnectorSpec("fixture", "1.0.0", "synthetic", endpoint=None)
+
+        def collect(self, request):
+            assert request.source_id == "collector-1"
+            return CollectionBatch((CollectionRecord(envelope, signature),), "cursor-2")
+
+    registry = ConnectorRegistry(value)
+    registry.register(FixtureConnector())
+    result = registry.collect(admin, connector_id="fixture", source_id="collector-1")
+    assert result["accepted"] == 1
+    assert result["next_cursor"] == "cursor-2"
+    with pytest.raises(Exception, match="read-only"):
+        ConnectorSpec("bad", "1", "test", read_only=False).validate()
+
+
+def test_tool_catalog_builds_bounded_no_network_sandbox_plan() -> None:
+    catalog = ToolCatalog()
+    catalog.register(ToolSpec("static-analysis", "local/security-tools:1", "finding.analyze", ("scan",)))
+    plan = catalog.plan("static-analysis", ("/workspace/repo",))
+    assert isinstance(plan, SandboxPlan)
+    assert "--network=none" in plan.command
+    assert "--read-only" in plan.command
+    assert plan.requires_approval is False
+    with pytest.raises(SandboxRejected, match="secrets"):
+        catalog.plan("static-analysis", ("--api-token=bad",))
+    with pytest.raises(SandboxRejected, match="side-effecting"):
+        ToolSpec("bad", "local/security-tools:1", "finding.analyze", side_effects=True).validate()
 
 
 def test_api_fails_closed_without_auth_and_supports_approved_dry_run(monkeypatch: pytest.MonkeyPatch) -> None:

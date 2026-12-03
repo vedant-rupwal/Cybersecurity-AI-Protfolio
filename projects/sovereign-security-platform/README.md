@@ -18,6 +18,8 @@ default: it does not call an external model, collector, or update service.
 - Ed25519 verification of signed software, model, and threat-intelligence bundles.
 - Ed25519-signed telemetry envelopes with monotonic sequence checks and digest-only storage.
 - A local inference gateway that requires a pinned model artifact and rejects missing backends.
+- A read-only connector registry with declared source types, batch limits, cursor bounds, and egress policy checks.
+- A tool catalog that emits no-network OCI sandbox plans with read-only filesystems, dropped capabilities, and resource limits.
 - Safe dry-run execution; no customer-side remediation connector is enabled yet.
 
 The current execution path is deliberately conservative: an agent can analyze
@@ -73,6 +75,9 @@ tenant-bound service identities, and send bounded references/digests to the
 control plane. Customer source code, credentials, prompts, model context, and
 findings must not cross the deployment boundary.
 
+See the [threat model](security/threat-model.md) for the trust boundaries,
+admission rules, current controls, and residual risks.
+
 ## Differentiation strategy
 
 The design uses leading self-hosted and security-operations products as a
@@ -107,9 +112,10 @@ The comparison baseline was checked against the vendors' current documentation:
 ## Build roadmap
 
 1. **Control-plane kernel (current):** jobs, capabilities, approvals, audit,
-   persistence, egress, and signed update verification.
-2. **Read-only collection:** signed agent enrollment plus adapters for identity,
-   endpoint, cloud, code, DNS, network, and vulnerability sources.
+   persistence, egress, signed update verification, connector contracts, and
+   sandbox planning.
+2. **Read-only collection:** signed agent enrollment plus production adapters for
+   identity, endpoint, cloud, code, DNS, network, and vulnerability sources.
 3. **Local inference:** model registry, prompt/context policy, inference audit,
    model evaluation, and offline model updates.
 4. **Sandboxed execution:** isolated tools, typed inputs/outputs, dry-run,

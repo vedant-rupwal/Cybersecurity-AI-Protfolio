@@ -1,19 +1,21 @@
 # Sovereign control-plane implementation evidence
 
-**Recorded:** 2026-12-03 16:36:43 -06:00  
+**Recorded:** 2026-12-03 16:55:18 -06:00  
 **Repository:** `Cybersecurity-AI-Protfolio`  
 **Environment:** Windows 10 Education 25H2, build 26200; Python 3.13.7; Docker Engine 29.1.3; Docker Compose 2.40.3 when Ubuntu WSL2 was running.
 
-**Implementation commits:** `3c80ca5` (platform slice), followed by `32eafcc`
-(platform image CI coverage) and `c5642fd` (persistent-volume smoke-test fix).
+**Implementation commits:** `3c80ca5` (platform slice), `32eafcc` (platform
+image CI coverage), `c5642fd` (persistent-volume smoke-test fix), and `23a30b4`
+(OIDC/local-inference boundaries). The current uncommitted increment adds
+connector contracts, sandbox planning, and the threat model.
 
 ## Scope
 
-This increment implements the first local appliance slice of the sovereign
-platform: capability-scoped jobs, tenant checks, a persisted SQLite control
-state, approval-gated remediation, signed telemetry envelopes, local-model
-policy, exact-host egress controls, signed update verification, and a hardened
-container definition.
+This increment extends the first local appliance slice with capability-scoped
+jobs, tenant checks, persisted SQLite state, approval-gated remediation, signed
+telemetry envelopes, OIDC/local-model boundaries, read-only connector
+contracts, no-network OCI sandbox planning, exact-host egress controls, signed
+update verification, a threat model, and a hardened container definition.
 
 ## Files added or changed
 
@@ -23,6 +25,10 @@ container definition.
 - `app/auth.py`: local bootstrap token verification; production OIDC remains required.
 - `app/telemetry.py`: Ed25519-signed, monotonic, digest-only telemetry envelopes.
 - `app/inference.py`: pinned local-model gateway with bounded context and fail-closed backend selection.
+- `app/oidc.py`: trusted-provider URL validation, RS256/JWKS verification, and active-token introspection.
+- `app/connectors.py`: read-only connector specs, batch/cursor limits, and signed telemetry handoff.
+- `app/sandbox.py`: bounded OCI tool plans with no network, read-only filesystem, and resource limits.
+- `security/threat-model.md`: trust boundaries, threats, controls, and admission rules.
 - `app/egress.py`: exact-host/port deny-by-default policy.
 - `app/updates.py`: Ed25519 update signature, digest, size, and validity-window verification.
 - `app/main.py`: authenticated FastAPI control-plane and collection endpoints.
@@ -34,7 +40,7 @@ container definition.
 
 | Timestamp (local) | Command | Expected | Observed |
 | --- | --- | --- | --- |
-| 16:29 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | All platform tests pass | **10 passed in 71.50s** |
+| 16:55 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | All platform tests pass | **13 passed in 31.06s** |
 | 16:29 | Existing six project suite loop | Existing functionality remains green | **17 + 14 + 13 + 27 + 7 + 28 tests passed** |
 | 16:26 | `wsl -d Ubuntu -- docker compose ... config` without secret | Refuse missing secret | **Failed as expected: `PLATFORM_AUTH_SECRET` required** |
 | 16:26 | Compose config with ephemeral 32-byte test secret | Configuration validates | **Exit 0** |
