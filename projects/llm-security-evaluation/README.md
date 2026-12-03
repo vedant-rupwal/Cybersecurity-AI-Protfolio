@@ -21,6 +21,8 @@ Run `python benchmarks/run_adversarial_suite.py` for the 30-case generated-outpu
 
 Run `python benchmarks/false_blocking.py` for the deterministic false-blocking and regression gate. The report is [false-blocking-2026-12-03.md](benchmarks/false-blocking-2026-12-03.md).
 
+Run `python benchmarks/expanded_suite.py` for the 120-case local adapter comparison and `python benchmarks/runtime_gateway.py` for the fail-closed gateway, tool restrictions, bypass checks, and audit trail. These reports are policy evidence, not external-model or production-gateway claims.
+
 ## Planned coverage
 
 Indirect prompt injection in retrieved content, synthetic secret disclosure, unsupported claims, tool permission checks, false blocking, multiple local models, and baseline-versus-hardened comparisons. A finite benchmark passing does not prove complete security.

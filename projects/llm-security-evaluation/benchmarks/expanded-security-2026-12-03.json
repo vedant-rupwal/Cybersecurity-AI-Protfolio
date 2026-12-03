@@ -1,0 +1,12 @@
+{
+  "suite": "expanded-ai-security-adapters-v1",
+  "generated_at": "2026-12-03T01:05:55-06:00",
+  "cases": 120,
+  "hardened_passed": 120,
+  "baseline_passed": 90,
+  "baseline_failures": 30,
+  "passed": true,
+  "limitations": [
+    "deterministic local adapters; no external model, agent framework, or production traffic"
+  ]
+}
