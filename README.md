@@ -2,7 +2,7 @@
 
 Repository: `Cybersecurity-AI-Protfolio`
 
-An implementation portfolio for six connected projects. The eventual product concept is a secure enterprise AI platform; each project will also stand on its own. This repository is the local planning and integration home. The targets below are goals, not measured results.
+An implementation portfolio for six connected security and AI projects plus a sovereign platform integration track. The eventual product concept is a secure enterprise AI platform; each project will also stand on its own. This repository is the local planning and integration home. The targets below are goals, not measured results.
 
 ## Projects
 
@@ -14,6 +14,7 @@ An implementation portfolio for six connected projects. The eventual product con
 | 4 | [AI security evaluation](projects/llm-security-evaluation/README.md) | Reproducible adversarial tests and hardening comparison |
 | 5 | [Security operations](projects/automated-security-operations/README.md) | Detection rules, incident playbooks, measured response |
 | 6 | [AI governance and risk](projects/enterprise-ai-governance/README.md) | Risk register, control mapping, economic analysis |
+| 7 | [Sovereign security platform](projects/sovereign-security-platform/README.md) | Customer-controlled control plane, governed agents, signed offline updates |
 
 The enterprise AI project is the proposed commercial flagship. The sequence above reflects engineering dependencies: identity and delivery controls come first.
 

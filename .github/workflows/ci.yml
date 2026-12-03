@@ -21,6 +21,7 @@ jobs:
         run: |
           python -m pip install -r projects/zero-trust-cloud-architecture/requirements.txt
           python -m pip install -r projects/privacy-first-enterprise-ai/requirements.txt
+          python -m pip install -r projects/sovereign-security-platform/requirements.txt
           python -m pip install pytest httpx
       - name: Zero Trust tests
         working-directory: projects/zero-trust-cloud-architecture
@@ -40,6 +41,9 @@ jobs:
       - name: Governance tests
         working-directory: projects/enterprise-ai-governance
         run: python -m unittest discover -s tests -q
+      - name: Sovereign platform tests
+        working-directory: projects/sovereign-security-platform
+        run: python -m pytest -q -p no:cacheprovider tests
 
   vulnerability-scan:
     runs-on: ubuntu-latest

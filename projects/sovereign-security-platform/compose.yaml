@@ -1,0 +1,32 @@
+services:
+  control-plane:
+    build: .
+    ports:
+      - "8001:8000"
+    environment:
+      PLATFORM_AUTH_SECRET: ${PLATFORM_AUTH_SECRET:?Set PLATFORM_AUTH_SECRET to a random value of at least 32 bytes}
+      PLATFORM_STATE_DB: /var/lib/sovereign-platform/control-plane.sqlite3
+    volumes:
+      - platform_state:/var/lib/sovereign-platform
+    networks:
+      - local_control
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+networks:
+  local_control:
+    internal: true
+
+volumes:
+  platform_state:

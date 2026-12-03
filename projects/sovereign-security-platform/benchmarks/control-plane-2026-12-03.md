@@ -1,0 +1,87 @@
+# Sovereign control-plane implementation evidence
+
+**Recorded:** 2026-12-03 16:36:43 -06:00  
+**Repository:** `Cybersecurity-AI-Protfolio`  
+**Environment:** Windows 10 Education 25H2, build 26200; Python 3.13.7; Docker Engine 29.1.3; Docker Compose 2.40.3 when Ubuntu WSL2 was running.
+
+## Scope
+
+This increment implements the first local appliance slice of the sovereign
+platform: capability-scoped jobs, tenant checks, a persisted SQLite control
+state, approval-gated remediation, signed telemetry envelopes, local-model
+policy, exact-host egress controls, signed update verification, and a hardened
+container definition.
+
+## Files added or changed
+
+- `app/models.py`: bounded domain objects, digests, input validation.
+- `app/policy.py`: capability and role authorization rules.
+- `app/control_plane.py`: jobs, approvals, replay protection, audit, SQLite persistence, and safe dry-run execution.
+- `app/auth.py`: local bootstrap token verification; production OIDC remains required.
+- `app/telemetry.py`: Ed25519-signed, monotonic, digest-only telemetry envelopes.
+- `app/inference.py`: pinned local-model gateway with bounded context and fail-closed backend selection.
+- `app/egress.py`: exact-host/port deny-by-default policy.
+- `app/updates.py`: Ed25519 update signature, digest, size, and validity-window verification.
+- `app/main.py`: authenticated FastAPI control-plane and collection endpoints.
+- `Dockerfile`, `compose.yaml`, `requirements.txt`, `README.md`: local appliance packaging and operating boundary.
+- `tests/test_control_plane.py`: 10 control-plane, security-boundary, persistence, telemetry, inference, update, and API tests.
+- `.github/workflows/ci.yml` and root `README.md`: CI and portfolio integration.
+
+## Commands and actual results
+
+| Timestamp (local) | Command | Expected | Observed |
+| --- | --- | --- | --- |
+| 16:29 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | All platform tests pass | **10 passed in 71.50s** |
+| 16:29 | Existing six project suite loop | Existing functionality remains green | **17 + 14 + 13 + 27 + 7 + 28 tests passed** |
+| 16:26 | `wsl -d Ubuntu -- docker compose ... config` without secret | Refuse missing secret | **Failed as expected: `PLATFORM_AUTH_SECRET` required** |
+| 16:26 | Compose config with ephemeral 32-byte test secret | Configuration validates | **Exit 0** |
+| 16:28 | `docker build --tag sovereign-security-platform:local ...` | Build a reproducible local image | **Built image `6553af076ebe`** |
+| 16:29 | `curl http://127.0.0.1:18001/healthz` against smoke container | Health endpoint returns 200 | **HTTP 200, `status=ok`, `mode=local-control-plane`** |
+| 16:29 | `curl http://127.0.0.1:18001/v1/agents` without bearer token | Protected route rejects anonymous access | **HTTP 401, `Bearer token required`** |
+
+No credentials, customer data, model prompts, or raw telemetry payloads were
+used in this evidence.
+
+## Security properties demonstrated
+
+- Destructive jobs enter `awaiting_approval`; the requester cannot approve its own job.
+- Approval is bound to the exact action digest, expires, is consumed once, and cannot replay.
+- Cross-tenant job and source access is rejected.
+- Telemetry signatures and monotonic sequences reject tampering and replay; only a SHA-256 reference is audited.
+- Unknown agent capabilities and remediation capabilities on collection sources are rejected.
+- Egress defaults to deny and requires exact host, scheme, and port allowlisting.
+- Missing control-plane authentication fails closed.
+- Signed update verification rejects unknown keys, bad signatures, altered artifacts, bad sizes, and stale manifests.
+- The container runs as a non-root user with dropped capabilities, `no-new-privileges`, read-only root filesystem, and an internal Docker network.
+
+## Expected versus observed limitations
+
+- **Expected:** the current executor is dry-run only. **Observed:** no customer-side remediation was performed.
+- **Expected:** SQLite/WAL is single-node persistence. **Observed:** restart recovery passed; Postgres/HA is not implemented yet.
+- **Expected:** bootstrap HMAC tokens are not production human identity. **Observed:** the API rejects missing tokens; Keycloak/OIDC integration is still required.
+- **Expected:** no model runtime is bundled. **Observed:** requests fail closed without a registered local backend.
+- **Expected:** no collector connector is connected to an enterprise. **Observed:** only signed synthetic envelope tests ran.
+
+## Risk and residual risk
+
+The increment reduces approval replay, cross-tenant access, accidental credential
+logging, unsigned updates, and implicit network egress. Residual risk remains
+high for production use because the model runtime, connector sandbox, managed
+key integration, HA, external identity integration, backup/restore, independent
+review, and deployment hardening are incomplete.
+
+## Indicative framework mapping
+
+This is an engineering mapping, not a compliance claim:
+
+- **NIST CSF 2.0:** PR.AA (identity and access), PR.DS (data security), DE.CM (continuous monitoring), RS.MI (incident containment), and GV.PO (policy enforcement).
+- **NIST AI RMF:** GOVERN (roles and approvals), MAP (deployment boundary), MEASURE (adversarial and replay tests), and MANAGE (controlled execution and rollback path).
+- **ISO/IEC 42001:2023:** evidence supports early governance, operational control, information security, and documented risk treatment work; applicability and certification decisions remain pending human review.
+
+## Reproducibility and next gate
+
+Run the platform tests from `projects/sovereign-security-platform` with the
+command above. The next engineering gate is signed agent enrollment plus
+read-only adapters, followed by a real local model runtime and sandboxed tool
+execution. No external pilot or production claim is authorized by this record.
+
