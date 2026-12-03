@@ -29,6 +29,7 @@ Times below use America/Chicago (UTC−06:00). Timestamps copied from command ou
 | 2026-12-02, 23:02:33 | 11 | Added deterministic probability/loss sensitivity analysis to the illustrative governance model. | 10 governance tests passed; the grid is synthetic and uncalibrated. `projects/enterprise-ai-governance/benchmarks/sensitivity-2026-12-02.md`. |
 | 2026-12-02, 23:08:21 -06:00 | Tracker / publication | Committed the portfolio on `main` and pushed it to the requested GitHub repository. | Commit `9c038e91137b21ceb817b8431d79e370cb46ce8c`; remote `origin/main` matches. Hosted workflow result still needs observation. |
 | 2026-12-02, 23:09:08 -06:00 | 3–4 | Observed hosted GitHub Actions run 1 for commit `9c038e91137b21ceb817b8431d79e370cb46ce8c`: all six project test suites passed; `vulnerability-scan` failed at the committed-history security scan; `image-scan` built and scanned the API image but the release-policy step failed. | Run `47040340788`; [workflow run](https://github.com/vedant-rupwal/Cybersecurity-AI-Protfolio/actions/runs/47040340788). The exact scanner logs require GitHub authentication; the emailed job summary records the failed jobs. |
+| 2026-12-02, 23:17:43 -06:00 | 11–24 | Added the evidence-oriented compliance checker, five-control crosswalk, executive review brief, and consented-pilot protocol; governance tests passed 12/12. Committed and pushed as `e0ccf7e`. | Local evidence only; applicability review, external pilot consent, deployment verification, and production outcomes remain open. |
 
 ### Timestamping rule for future work
 

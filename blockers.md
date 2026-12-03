@@ -34,6 +34,7 @@ This file records failures, unavailable systems, and missing access that slow or
 - **What would help:** Provide a GitHub remote and authorize publishing/CI, or run the workflow in an authorized repository and share the run result. No token should be pasted into this workspace.
 - **Resolution record:** Add the workflow run URL, commit SHA, job result, and artifact names when available.
 - **Update 2026-12-02 23:09:08 -06:00:** Hosted run `47040340788` completed. The six-project `tests` job passed. `vulnerability-scan` failed at its committed-history scan, and `image-scan` failed at release policy. The remote and hosted runner are now reachable; the failed gates remain tracked under B-002 and the next CI fix.
+- **Update 2026-12-02 23:17:43 -06:00:** Governance artifacts were pushed in commit `e0ccf7e`. Hosted CI remains accessible; the previous failed security gates are still open.
 
 ### B-004 — Windows host cannot reach WSL-bound localhost services
 
