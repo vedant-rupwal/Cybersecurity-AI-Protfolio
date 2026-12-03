@@ -168,7 +168,7 @@
     "status": "open",
     "severity": "high",
     "frameworks": ["ISO/IEC 42001", "NIST AI RMF MANAGE"],
-    "evidence": ["projects/enterprise-ai-governance/benchmarks/pilot-consent-record.template.json", "projects/enterprise-ai-governance/benchmarks/production-outcomes-template.md", "projects/enterprise-ai-governance/benchmarks/final-evidence-2026-12-03.json"],
+    "evidence": ["projects/enterprise-ai-governance/benchmarks/pilot-consent-record.template.json", "projects/enterprise-ai-governance/benchmarks/fictional-demo-authorization-2026-12-03.json", "projects/enterprise-ai-governance/benchmarks/production-outcomes-template.md", "projects/enterprise-ai-governance/benchmarks/final-evidence-2026-12-03.json"],
     "next_action": "Obtain written participant/organization consent and production authorization, then run the approved pilot and record outcomes.",
     "residual_risk": "No real-world safety, privacy, performance, or user-impact evidence exists.",
     "production_gate": true

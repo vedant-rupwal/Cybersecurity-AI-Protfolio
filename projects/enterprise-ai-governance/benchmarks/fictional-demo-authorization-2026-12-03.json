@@ -1,0 +1,58 @@
+{
+  "record_type": "fictional-demo-authorization-v1",
+  "status": "FICTIONAL_DEMO_AUTHORIZED",
+  "recorded_at": "2026-12-03T15:41:57-06:00",
+  "organization": {
+    "name": "Northbridge Digital Solutions",
+    "industry": "Enterprise IT and business consulting",
+    "identity_status": "fictional_demo_entity"
+  },
+  "fictional_people": [
+    {
+      "name": "James Anderson",
+      "role": "Chief Technology Officer"
+    },
+    {
+      "name": "Olivia Parker",
+      "role": "Chief Information Security Officer"
+    },
+    {
+      "name": "Daniel Mercer",
+      "role": "Security and AI Governance Reviewer"
+    },
+    {
+      "name": "Sarah Mitchell",
+      "role": "Security Engineering Owner"
+    },
+    {
+      "name": "Arjun Mehta",
+      "role": "Platform Engineering Owner"
+    },
+    {
+      "name": "Emily Chen",
+      "role": "AI Platform Owner"
+    },
+    {
+      "name": "Priya Sharma",
+      "role": "Data Governance Owner"
+    },
+    {
+      "name": "Michael Bennett",
+      "role": "Risk Acceptance Authority"
+    },
+    {
+      "name": "Rachel Morgan",
+      "role": "Independent Security Reviewer"
+    }
+  ],
+  "approved_data_categories": [
+    "synthetic fixtures",
+    "public research datasets in the governed manifest"
+  ],
+  "publication_disclosure": "All named organization and people are fictional demonstration personas and must be labeled as fictional in publications and demos.",
+  "external_pilot_consent": false,
+  "production_authorization": false,
+  "real_customer_data_authorized": false,
+  "external_outreach_performed": false,
+  "notes": "This record authorizes local fictional demonstration only. It does not replace external participant consent, applicability sign-off, production authorization, or production outcomes."
+}

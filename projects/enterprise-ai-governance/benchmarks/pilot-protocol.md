@@ -2,6 +2,10 @@
 
 This protocol is ready for a future consented pilot; it is not evidence that a pilot occurred.
 
+## Fictional demonstration mode
+
+The repository may demonstrate its capabilities using the fictional personas in `fictional-demo-authorization-2026-12-03.json`. Demonstrations must use only synthetic fixtures and governed public research datasets, must disclose that the organization and people are fictional, and must not be represented as external consent, production authorization, or production outcomes.
+
 Before start: obtain written participant consent, define data retention and deletion, create a tenant and department allowlist, approve the model and tools, establish an incident contact, and record baseline task time and quality.
 
 During the pilot, collect only synthetic or explicitly approved data: request ID, tenant, department, retrieval citations, answer rating, correction count, latency, token/cost estimate, blocked-request count, and user-reported satisfaction. Do not collect secrets or raw confidential documents in this repository.

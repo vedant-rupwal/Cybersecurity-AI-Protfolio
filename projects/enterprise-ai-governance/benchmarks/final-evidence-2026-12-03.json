@@ -1,20 +1,23 @@
 {
   "suite": "final-evidence-pilot-readiness-v1",
-  "generated_at": "2026-12-03T13:47:28-06:00",
+  "generated_at": "2026-12-03T15:43:22-06:00",
   "gates": {
     "case_studies": true,
     "demo_index": true,
     "pilot_protocol": true,
-    "progress_log": true,
-    "blocker_log": true,
     "deployment_verification": true,
     "reviewer_assessment": true,
     "open_gate_audit": true,
+    "fictional_demo_authorization": true,
     "provisional_applicability_decisions": true,
     "production_deployment_verification": false,
     "applicability_signoff": false,
     "consent_record": false,
-    "pilot_outcomes": false
+    "pilot_outcomes": false,
+    "operator_logs_local_only": {
+      "progress_log": true,
+      "blocker_log": true
+    }
   },
   "publication_ready": true,
   "pilot_ready": false,

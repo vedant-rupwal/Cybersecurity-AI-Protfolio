@@ -1,6 +1,6 @@
 {
   "suite": "four-source-telemetry-ingestion-v1",
-  "generated_at": "2026-12-03T00:52:12-06:00",
+  "generated_at": "2026-12-03T15:41:56-06:00",
   "sources": [
     "api",
     "database",
@@ -36,7 +36,7 @@
       "status": "open"
     }
   ],
-  "ingest_elapsed_ms": 0.147,
+  "ingest_elapsed_ms": 0.097,
   "passed": true,
   "limitations": [
     "synthetic offline events; no live SIEM, queue, or clock-skew measurement"

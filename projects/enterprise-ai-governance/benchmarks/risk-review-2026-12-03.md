@@ -1,6 +1,6 @@
 # Evidence-aware governance risk review
 
-Generated: `2026-12-03T00:57:19-06:00`
+Generated: `2026-12-03T15:41:57-06:00`
 
 The register contains **5** risks with named owners, explicit inherent scores, treatment decisions, review dates, and evidence links. **5** risks are ready for human review and **0** have evidence gaps.
 

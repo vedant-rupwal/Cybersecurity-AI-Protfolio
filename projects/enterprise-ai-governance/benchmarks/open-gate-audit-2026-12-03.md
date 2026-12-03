@@ -1,6 +1,6 @@
 # Open gate audit
 
-**Audited at:** `2026-12-03 13:46:24 -06:00`
+**Audited at:** `2026-12-03 15:43:22 -06:00`
 
 This audit preserves the requested end state. It distinguishes evidence that exists from gates that require an authorized human, external participant, or production environment. No open gate is marked complete by inference.
 
@@ -14,6 +14,8 @@ This audit preserves the requested end state. It distinguishes evidence that exi
 ## Current conclusion
 
 The repository is publication-ready and has local demonstration evidence, but it is not pilot-ready. `final_evidence.py` intentionally reports `pilot_ready=false` because applicability sign-off, external consent, production authorization/deployment evidence, and real outcomes are absent. Synthetic benchmark results cannot populate the production-outcomes ledger.
+
+The fictional demonstration personas and Northbridge Digital Solutions scenario are authorized for local/publication demonstration only in [`fictional-demo-authorization-2026-12-03.json`](fictional-demo-authorization-2026-12-03.json). That record explicitly keeps external consent, production authorization, and production outcomes false.
 
 ## Reproducible checks
 

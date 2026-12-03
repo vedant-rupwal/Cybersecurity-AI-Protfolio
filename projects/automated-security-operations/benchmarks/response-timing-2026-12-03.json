@@ -1,6 +1,6 @@
 {
   "suite": "approval-gated-response-timing-v1",
-  "generated_at": "2026-12-03T12:09:17-06:00",
+  "generated_at": "2026-12-03T15:41:57-06:00",
   "cases": [
     {
       "incident_id": "INC-runbook-1",
