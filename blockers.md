@@ -39,6 +39,7 @@ This file records failures, unavailable systems, and missing access that slow or
 - **Update 2026-12-02 23:33:15 -06:00:** Hosted run `47043295412` for commit `23e777c` completed. The parser fix is verified: the repository scan reaches the policy gate and now exits 1 on actual HIGH findings rather than exit 2. Tests, Gitleaks, Semgrep, and dependency audit passed. Repository and image HIGH findings remain fail-closed; no release bypass was added.
 - **Update 2026-12-02 23:45:00 -06:00:** Hosted annotations from runs `47044219258`/`47044338630` identified image findings for urllib3, msgpack, OpenSSL, and Alpine busybox. Remediation is staged in the Dockerfile and requirements; the release gate remains fail-closed until a fresh image scan proves no HIGH/CRITICAL findings.
 - **Update 2026-12-02 23:50:00 -06:00:** Image scan now passes in hosted run `47044762713` after dependency/base-image remediation. The repository job's exit 2 was traced to Trivy omitting `Results` for a clean filesystem scan; CI now uses Trivy's native HIGH/CRITICAL exit gate for that scan, preserving scanner error failures.
+- **Update 2026-12-02 23:52:18 -06:00:** Hosted run `47045457365` passed all jobs. B-002's hosted release-policy failure is resolved for the current image and dependency set; retain the historical findings report for audit. Local WSL recovery and Week 4 image SBOM/signature/provenance/admission checks remain active.
 
 ### B-004 — Windows host cannot reach WSL-bound localhost services
 
