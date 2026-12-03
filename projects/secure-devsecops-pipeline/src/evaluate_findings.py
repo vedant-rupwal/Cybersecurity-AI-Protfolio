@@ -49,6 +49,7 @@ def main(path: str) -> int:
         report = json.loads(Path(path).read_text(encoding="utf-8"))
         blocked = blocked_findings(report)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"::error title=Invalid scan evidence::{exc}")
         print(f"BLOCK: invalid scan evidence: {exc}", file=sys.stderr)
         return 2
     if blocked:
