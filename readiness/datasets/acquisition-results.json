@@ -1,0 +1,72 @@
+{
+    "generated_at":  "2026-12-03T12:19:14.3280378-06:00",
+    "environment":  {
+                        "powershell":  "5.1.26100.9818",
+                        "git":  "git version 2.47.1.windows.2",
+                        "python":  "Python 3.13.7"
+                    },
+    "download_root":  "datasets/",
+    "hash_manifest":  "datasets/dataset_hashes.csv",
+    "items":  [
+                  {
+                      "id":  "cisa-kev",
+                      "acquired_at":  "2026-12-03T12:18:32.0869000-06:00",
+                      "bytes":  1907769,
+                      "sha256":  "C376A07BBFB5B1B9E59210B4836B47FA7BD3008671F74B925A62E5821538F69F",
+                      "limitations":  [
+                                          "Public feed snapshot; not customer data and not a production vulnerability SLA."
+                                      ],
+                      "status":  "acquired",
+                      "path":  "datasets\\cisa_kev.json",
+                      "source_url":  "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+                      "record_count":  1810
+                  },
+                  {
+                      "id":  "vcdb",
+                      "acquired_at":  "2026-12-03T12:18:37.0709893-06:00",
+                      "license_file":  "LICENSE.txt",
+                      "bytes":  87711857,
+                      "commit":  "8cdbcef13f833153af0c5c204695445d2d0a46ba",
+                      "limitations":  [
+                                          "Public research repository snapshot; inspect license and data provenance before use."
+                                      ],
+                      "status":  "acquired",
+                      "path":  "datasets\\VCDB",
+                      "source_url":  "https://github.com/vz-risk/VCDB.git",
+                      "file_count":  11822
+                  },
+                  {
+                      "id":  "bipia",
+                      "acquired_at":  "2026-12-03T12:18:39.3489264-06:00",
+                      "license_file":  "LICENSE",
+                      "bytes":  2472974,
+                      "commit":  "a004b69ec0dd446e0afd461d98cb5e96e120a5d0",
+                      "limitations":  [
+                                          "Public research repository snapshot; inspect license and data provenance before use."
+                                      ],
+                      "status":  "acquired",
+                      "path":  "datasets\\BIPIA",
+                      "source_url":  "https://github.com/microsoft/BIPIA.git",
+                      "file_count":  99
+                  },
+                  {
+                      "id":  "tensor-trust",
+                      "acquired_at":  "2026-12-03T12:18:39.8605444-06:00",
+                      "license_file":  "LICENSE",
+                      "bytes":  11422172,
+                      "commit":  "f0b055451415e23d444703fbb8a47daf1d4b2c3c",
+                      "limitations":  [
+                                          "Public research repository snapshot; inspect license and data provenance before use."
+                                      ],
+                      "status":  "acquired",
+                      "path":  "datasets\\tensor-trust",
+                      "source_url":  "https://github.com/HumanCompatibleAI/tensor-trust.git",
+                      "file_count":  275
+                  }
+              ],
+    "deferred":  [
+                     "lanl-arcs: source access terms/registration and retention approval required",
+                     "cic-ids2017: source terms/citation/retention decision required",
+                     "agentdojo: isolated dependency and license review required"
+                 ]
+}

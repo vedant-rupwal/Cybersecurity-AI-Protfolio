@@ -4,7 +4,7 @@ This file records failures, unavailable systems, and missing access that slow or
 
 ## Tracked blockers (active and resolved history)
 
-**Current active items:** B-005 and B-006. B-001, B-002, B-003, and B-004 are resolved; their original failures remain below for audit history.
+**Current active items:** B-005, B-006, and B-007. B-001, B-002, B-003, and B-004 are resolved; their original failures remain below for audit history.
 
 ### B-001 — Ubuntu WSL VM will not start
 
@@ -94,6 +94,16 @@ This file records failures, unavailable systems, and missing access that slow or
 - **Update 2026-12-03 10:51:37 -06:00:** After enabling the pagefile and rerunning DISM, `DISM /Online /Cleanup-Image /ScanHealth` completed with `The component store is repairable`, while `/RestoreHealth` returned `0x800f0915` because matching repair content was unavailable. Crucially, `wsl -d Ubuntu -- echo WSL_OK` returned `WSL_OK`; the WSL VM startup failure is resolved. Docker/Compose still needs a direct check before B-001 can be fully closed.
 - **Update 2026-12-03 10:54:20 -06:00:** User verified `wsl -l -v` with Ubuntu VERSION 2, `wsl -d Ubuntu -- docker ps` with API/PostgreSQL/Keycloak containers running, and Docker Compose 2.40.3. The WSL/Docker recovery acceptance condition passed.
 - **Resolution record:** WSL startup verified at 2026-12-03 10:51:37 -06:00. Full closure awaits `wsl -d Ubuntu -- docker ps` and the expected Compose stack check.
+
+### B-007 — Restricted research dataset acquisition forms are not complete
+
+- **Status:** Active source-access limitation; does not block synthetic or bounded public-data tests
+- **Logged:** 2026-12-03 12:15:15 -06:00
+- **Symptom:** The LANL ARCS download page requires an email address and intended-use description before releasing files. The CIC-IDS2017 download link requires first name, last name, email, organization/company, job title, and country; the page returned `Server error. Please try again later` during a read-only check. No contact information was invented or submitted and no restricted bytes were downloaded.
+- **Impact:** LANL/CIC data cannot be added to the Zero Trust or SOC benchmark pipelines. Public CISA KEV, VCDB, BIPIA, and Tensor Trust snapshots were acquired and hashed independently.
+- **What would help:** Provide the source-required contact details or download the approved files through the publisher workflow, then place them in `datasets/` and record source terms, license/citation, hash, record count, classification, retention, and deletion evidence. Do not paste credentials or private data into chat.
+- **Evidence:** `readiness/datasets/acquisition-assessment-2026-12-03.md`, `readiness/datasets/manifest.json`, and `readiness/datasets/authorization-record-2026-12-03.md`.
+- **Resolution record:** Not resolved. User authorization is recorded, but publisher forms/source controls remain outstanding.
 
 ## Resolved blockers
 

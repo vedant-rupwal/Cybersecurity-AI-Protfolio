@@ -19,3 +19,4 @@ projects/secure-devsecops-pipeline/benchmarks/trivy-cache/
 /progress.md
 /roadmap.md
 /.gitignore
+/datasets/

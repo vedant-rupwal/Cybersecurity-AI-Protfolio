@@ -1,0 +1,153 @@
+{
+  "generated_at": "2026-12-03T12:56:24-06:00",
+  "policy": {
+    "real_customer_data_authorized": false,
+    "user_acquisition_authorization_recorded": true,
+    "authorization_record": "readiness/datasets/authorization-record-2026-12-03.md",
+    "download_root": "datasets/",
+    "download_root_is_gitignored": true,
+    "production_use_authorized": false
+  },
+  "targets": [
+    {
+      "id": "cisa-kev",
+      "source_url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      "type": "public_security_feed",
+      "project": "secure-devsecops-pipeline",
+      "status": "acquired",
+      "license_verification_required": true,
+      "authorization_required": false,
+      "permitted_use": "offline vulnerability prioritization only",
+      "retention": "retain hash and acquisition metadata; delete bytes when no longer needed",
+      "evidence": "readiness/datasets/acquisition-results.json",
+      "record_count": 1810,
+      "sha256": "C376A07BBFB5B1B9E59210B4836B47FA7BD3008671F74B925A62E5821538F69F"
+    },
+    {
+      "id": "vcdb",
+      "source_url": "https://github.com/vz-risk/VCDB",
+      "type": "public_research_repository",
+      "project": "enterprise-ai-governance",
+      "status": "acquired",
+      "license_verification_required": false,
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International (LICENSE.txt)",
+      "authorization_required": false,
+      "permitted_use": "offline incident classification and risk-model research",
+      "retention": "approved shallow snapshot plus hashes; review on refresh",
+      "evidence": "readiness/datasets/acquisition-results.json",
+      "commit": "8cdbcef13f833153af0c5c204695445d2d0a46ba",
+      "limitations": "Public incident records may have provenance and representativeness limits; preserve attribution and ShareAlike obligations."
+    },
+    {
+      "id": "bipia",
+      "source_url": "https://github.com/microsoft/BIPIA",
+      "type": "public_research_repository",
+      "project": "llm-security-evaluation",
+      "status": "acquired",
+      "license_verification_required": true,
+      "license": "MIT for repository code; benchmark datasets have separate source licenses documented in LICENSE",
+      "authorization_required": false,
+      "permitted_use": "offline indirect-prompt-injection evaluation",
+      "retention": "approved shallow snapshot plus hashes; review archived-repository status",
+      "evidence": "readiness/datasets/acquisition-results.json",
+      "commit": "a004b69ec0dd446e0afd461d98cb5e96e120a5d0",
+      "limitations": "Archived repository; Stack Exchange, WikiTableQuestions, and invoice components retain their own licenses and attribution requirements."
+    },
+    {
+      "id": "tensor-trust",
+      "source_url": "https://github.com/HumanCompatibleAI/tensor-trust",
+      "type": "public_research_repository",
+      "project": "llm-security-evaluation",
+      "status": "acquired",
+      "license_verification_required": true,
+      "license": "BSD 2-Clause (LICENSE)",
+      "authorization_required": false,
+      "permitted_use": "offline prompt-injection research",
+      "retention": "approved shallow snapshot plus hashes; review license on refresh",
+      "evidence": "readiness/datasets/acquisition-results.json",
+      "commit": "f0b055451415e23d444703fbb8a47daf1d4b2c3c",
+      "limitations": "Research game/repository snapshot; inspect any embedded data and third-party components before use."
+    },
+    {
+      "id": "lanl-arcs",
+      "source_url": "https://csr.lanl.gov/data/",
+      "type": "restricted_research_dataset",
+      "project": "zero-trust-cloud-architecture; automated-security-operations",
+      "status": "authorized_pending_source_terms",
+      "license_verification_required": true,
+      "authorization_required": true,
+      "permitted_use": "none until data-use authorization and retention decision",
+      "retention": "to be approved before acquisition",
+      "user_authorized": true,
+      "reason": "user authorization recorded; publisher access terms/registration and retention approval remain pending"
+    },
+    {
+      "id": "cic-ids2017",
+      "source_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
+      "type": "restricted_research_dataset",
+      "project": "automated-security-operations",
+      "status": "authorized_pending_source_terms",
+      "license_verification_required": true,
+      "authorization_required": true,
+      "permitted_use": "none until terms, citation, and retention decision",
+      "retention": "to be approved before acquisition",
+      "user_authorized": true,
+      "reason": "user authorization recorded; publisher terms/citation and retention decision remain pending"
+    },
+    {
+      "id": "agentdojo",
+      "source_url": "https://agentdojo.spylab.ai/",
+      "type": "public_research_software",
+      "project": "llm-security-evaluation",
+      "status": "deferred",
+      "license_verification_required": true,
+      "authorization_required": false,
+      "permitted_use": "none until isolated dependency environment and license review",
+      "retention": "environment-specific; do not install into project runtime"
+    },
+    {
+      "id": "sec-edgar",
+      "source_url": "https://www.sec.gov/search-filings",
+      "type": "public_regulatory_data",
+      "project": "privacy-first-enterprise-ai; enterprise-ai-governance",
+      "status": "planned",
+      "license_verification_required": true,
+      "authorization_required": false,
+      "permitted_use": "bounded public-document retrieval evaluation",
+      "retention": "bounded approved subset plus hashes; follow SEC access guidance"
+    },
+    {
+      "id": "ai-incident-database",
+      "source_url": "https://incidentdatabase.ai/",
+      "type": "public_incident_data",
+      "project": "enterprise-ai-governance",
+      "status": "planned",
+      "license_verification_required": true,
+      "authorization_required": false,
+      "permitted_use": "offline AI impact and risk assessment research",
+      "retention": "bounded approved subset plus hashes"
+    },
+    {
+      "id": "nvd",
+      "source_url": "https://nvd.nist.gov/",
+      "type": "public_security_feed",
+      "project": "secure-devsecops-pipeline",
+      "status": "planned",
+      "license_verification_required": true,
+      "authorization_required": false,
+      "permitted_use": "offline vulnerability risk assessment",
+      "retention": "hash and source metadata; refresh according to feed policy"
+    },
+    {
+      "id": "beir",
+      "source_url": "https://github.com/beir-cellar/beir",
+      "type": "public_research_repository",
+      "project": "privacy-first-enterprise-ai",
+      "status": "planned",
+      "license_verification_required": true,
+      "authorization_required": false,
+      "permitted_use": "offline retrieval benchmarking",
+      "retention": "bounded approved subset plus hashes"
+    }
+  ]
+}
