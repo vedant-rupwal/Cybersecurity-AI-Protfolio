@@ -48,6 +48,10 @@ def main(path: str) -> int:
         print(f"BLOCK: invalid scan evidence: {exc}", file=sys.stderr)
         return 2
     if blocked:
+        for vuln_id in sorted(set(blocked))[:50]:
+            print(f"::error title=Release policy finding::{vuln_id}")
+        if len(set(blocked)) > 50:
+            print(f"::error title=Release policy finding::additional findings omitted: {len(set(blocked)) - 50}")
         print(f"BLOCK: {len(blocked)} high-severity findings: {', '.join(blocked)}")
         return 1
     print("PASS: no unexcepted HIGH or CRITICAL findings in report")
