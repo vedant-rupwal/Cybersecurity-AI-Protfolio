@@ -44,6 +44,7 @@ This file records failures, unavailable systems, and missing access that slow or
 - **Update 2026-12-02 23:56:22 -06:00:** Hosted run `47046126099` passed with image SBOM/hash artifacts. B-002 remains resolved for current CI; B-001 WSL startup and the remaining Week 4 signing/provenance/admission evidence are still open.
 - **Update 2026-12-03 00:03:30 -06:00:** Hosted run `47046985109` passed all jobs and completed the pinned OIDC provenance-attestation step. The SBOM, image ID, hash, and scan artifacts are listed in `supply-chain-hosted-2026-12-03.md`; local signature/admission/timing checks remain blocked by B-001.
 - **Update 2026-12-03 00:06:37 -06:00:** Hosted run `47047385033` passed all jobs with the SBOM integrity/tamper check. Hosted Week 4 evidence is now repeatable; B-001 still blocks local unsigned-image admission and deployment timing checks.
+- **Update 2026-12-03 00:27:40 -06:00:** Hosted run `47049998035` passed all jobs, verified SBOM/image-ID attestations, rejected the modified image-ID admission test, and passed in-container health/timing. B-001 now limits only local reproduction; hosted Weeks 1–4 gates are green.
 
 ### B-004 — Windows host cannot reach WSL-bound localhost services
 
