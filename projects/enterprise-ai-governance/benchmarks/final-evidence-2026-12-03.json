@@ -1,6 +1,6 @@
 {
   "suite": "final-evidence-pilot-readiness-v1",
-  "generated_at": "2026-12-03T11:30:54-06:00",
+  "generated_at": "2026-12-03T11:34:50-06:00",
   "gates": {
     "case_studies": true,
     "demo_index": true,
@@ -8,6 +8,7 @@
     "progress_log": true,
     "blocker_log": true,
     "deployment_verification": true,
+    "production_deployment_verification": false,
     "applicability_signoff": false,
     "consent_record": false,
     "pilot_outcomes": false
@@ -16,6 +17,6 @@
   "pilot_ready": false,
   "passed": true,
   "limitations": [
-    "Human applicability/owner signoff, participant consent, production authorization, and production/pilot outcomes are absent; pilot_ready intentionally remains false"
+    "Production deployment verification, human applicability/owner signoff, participant consent, production authorization, and production/pilot outcomes are absent; pilot_ready intentionally remains false"
   ]
 }
