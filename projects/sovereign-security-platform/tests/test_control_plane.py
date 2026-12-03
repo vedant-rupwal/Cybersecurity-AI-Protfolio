@@ -243,6 +243,22 @@ def test_customer_key_encrypts_persisted_job_fields_and_detects_tampering(tmp_pa
         ControlPlane(database, cipher=cipher)
 
 
+def test_audit_chain_detects_persisted_evidence_tampering(tmp_path) -> None:
+    database = str(tmp_path / "audit.sqlite3")
+    first = ControlPlane(database)
+    first.register_agent(Agent("analysis", "tenant-a", frozenset({"finding.analyze"})))
+    created = first.submit_job(OPERATOR, agent_id="analysis", action="finding.analyze", target="repo:internal")
+    first.close()
+    with sqlite3.connect(database) as connection:
+        row = connection.execute("SELECT event_id, event_json FROM control_audit ORDER BY rowid LIMIT 1").fetchone()
+        event = json.loads(row[1])
+        event["details"]["action"] = "tampered"
+        connection.execute("UPDATE control_audit SET event_json = ? WHERE event_id = ?", (json.dumps(event), row[0]))
+        connection.commit()
+    with pytest.raises(EncryptionError, match="audit chain"):
+        ControlPlane(database)
+
+
 def test_api_fails_closed_without_auth_and_supports_approved_dry_run(monkeypatch: pytest.MonkeyPatch) -> None:
     from app import main
 

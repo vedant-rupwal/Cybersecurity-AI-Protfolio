@@ -140,6 +140,8 @@ class AuditEvent:
     object_id: str
     created_at: datetime
     details: dict[str, Any] = field(default_factory=dict)
+    previous_hash: str = ""
+    event_hash: str = ""
 
 
 def job_digest(*, tenant_id: str, agent_id: str, action: str, target: str, parameters: Mapping[str, Any]) -> str:

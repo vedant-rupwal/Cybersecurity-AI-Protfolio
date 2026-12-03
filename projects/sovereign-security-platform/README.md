@@ -14,6 +14,8 @@ default: it does not call an external model, collector, or update service.
 - Remediation jobs that require a different approver from the requester.
 - Approval digests, expiration, one-time consumption, and replay rejection.
 - Structured tenant-scoped audit events that reject credential-like fields.
+- Tamper-evident audit chaining that detects modified persisted evidence.
+- AES-GCM encrypted persisted job state with tenant-scoped derived keys and a KMS/HSM provider boundary.
 - Exact-host, exact-port egress allowlisting with deny-by-default behavior.
 - Ed25519 verification of signed software, model, and threat-intelligence bundles.
 - Ed25519-signed telemetry envelopes with monotonic sequence checks and digest-only storage.

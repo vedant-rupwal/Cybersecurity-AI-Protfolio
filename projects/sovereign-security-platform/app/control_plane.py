@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
 from datetime import datetime
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -101,6 +102,8 @@ class ControlPlane:
             if self._cipher is None:
                 raise EncryptionError("encrypted state requires a configured key provider")
             return self._cipher.decrypt_json(tenant_id=tenant_id, value=data[encrypted_name])
+        if self._cipher is not None and name in data:
+            raise EncryptionError("unencrypted state requires an explicit migration")
         return data.get(name)
 
     def _job_json(self, job: Job) -> str:
@@ -152,7 +155,23 @@ class ControlPlane:
             "object_id": event.object_id,
             "created_at": event.created_at.isoformat(),
             "details": event.details,
+            "previous_hash": event.previous_hash,
+            "event_hash": event.event_hash,
         }, sort_keys=True, separators=(",", ":"))
+
+    @staticmethod
+    def _event_hash(*, tenant_id: str, event_type: str, actor: str, object_id: str, created_at: datetime, details: Mapping[str, Any], previous_hash: str) -> str:
+        payload = {
+            "tenant_id": tenant_id,
+            "event_type": event_type,
+            "actor": actor,
+            "object_id": object_id,
+            "created_at": created_at.isoformat(),
+            "details": details,
+            "previous_hash": previous_hash,
+        }
+        from app.models import canonical_json
+        return hashlib.sha256(canonical_json(payload)).hexdigest()
 
     @staticmethod
     def _source_json(source: SourceIdentity) -> str:
@@ -190,7 +209,9 @@ class ControlPlane:
             self._audit.append(AuditEvent(
                 event_id=data["event_id"], tenant_id=data["tenant_id"], event_type=data["event_type"], actor=data["actor"],
                 object_id=data["object_id"], created_at=self._dt(data["created_at"]), details=data["details"],
+                previous_hash=data.get("previous_hash", ""), event_hash=data.get("event_hash", ""),
             ))
+        self._verify_audit_chain()
         for (source_json,) in self._db.execute("SELECT source_json FROM control_sources"):
             data = json.loads(source_json)
             self._sources[data["source_id"]] = SourceIdentity(
@@ -199,6 +220,25 @@ class ControlPlane:
             )
         for source_id, sequence in self._db.execute("SELECT source_id, sequence FROM control_source_offsets"):
             self._source_offsets[source_id] = sequence
+
+    def _verify_audit_chain(self) -> None:
+        previous_hash = ""
+        for event in self._audit:
+            if not event.event_hash:
+                # Records created before hash chaining remain explicitly
+                # legacy/unverified; the first chained event starts a new link.
+                continue
+            if event.previous_hash != previous_hash or event.event_hash != self._event_hash(
+                tenant_id=event.tenant_id,
+                event_type=event.event_type,
+                actor=event.actor,
+                object_id=event.object_id,
+                created_at=event.created_at,
+                details=event.details,
+                previous_hash=event.previous_hash,
+            ):
+                raise EncryptionError("audit chain integrity verification failed")
+            previous_hash = event.event_hash
 
     def _persist_agent(self, agent: Agent) -> None:
         if self._db is not None:
@@ -234,6 +274,18 @@ class ControlPlane:
             self._db.commit()
 
     def _event(self, actor: str, tenant_id: str, event_type: str, object_id: str, details: Mapping[str, Any] | None = None) -> None:
+        created_at = utc_now()
+        safe_details = _safe_details(details or {})
+        previous_hash = self._audit[-1].event_hash if self._audit and self._audit[-1].event_hash else ""
+        event_hash = self._event_hash(
+            tenant_id=tenant_id,
+            event_type=event_type,
+            actor=actor,
+            object_id=object_id,
+            created_at=created_at,
+            details=safe_details,
+            previous_hash=previous_hash,
+        )
         self._audit.append(
             event := AuditEvent(
                 event_id=new_id("evt"),
@@ -241,8 +293,10 @@ class ControlPlane:
                 event_type=event_type,
                 actor=actor,
                 object_id=object_id,
-                created_at=utc_now(),
-                details=_safe_details(details or {}),
+                created_at=created_at,
+                details=safe_details,
+                previous_hash=previous_hash,
+                event_hash=event_hash,
             )
         )
         self._persist_event(event)
