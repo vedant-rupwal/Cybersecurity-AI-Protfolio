@@ -96,6 +96,16 @@ jobs:
           persist-credentials: false
       - name: Build Zero Trust API image
         run: docker build --pull --tag portfolio-api:ci projects/zero-trust-cloud-architecture
+      - name: Verify container startup and health
+        run: |
+          set -euo pipefail
+          started_ms="$(date +%s%3N)"
+          docker run --detach --name portfolio-api-smoke --publish 18000:8000 portfolio-api:ci
+          cleanup() { docker rm --force portfolio-api-smoke >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          curl --retry 20 --retry-delay 1 --retry-connrefused --fail --silent http://127.0.0.1:18000/healthz > healthz.json
+          finished_ms="$(date +%s%3N)"
+          printf 'healthz=%s\nstartup_ms=%s\n' "$(cat healthz.json)" "$((finished_ms - started_ms))" > deployment-smoke.txt
       - name: Scan built API image
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
@@ -158,6 +168,7 @@ jobs:
             image-id.txt
             image-sbom.sha256
             sbom-attestation-verification.json
+            deployment-smoke.txt
           if-no-files-found: error
       - name: Upload image scan evidence
         if: always()
