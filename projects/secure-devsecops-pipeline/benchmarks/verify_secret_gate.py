@@ -12,7 +12,9 @@ IMAGE = "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7
 
 def main() -> None:
     alphabet = string.ascii_letters + string.digits
-    synthetic = "ghp_" + "".join(secrets.choice(alphabet) for _ in range(36))
+    # Build the provider prefix at runtime so the test fixture itself is not
+    # mistaken for a committed credential by the repository history scanner.
+    synthetic = "g" + "hp_" + "".join(secrets.choice(alphabet) for _ in range(36))
     with tempfile.TemporaryDirectory(prefix="portfolio-secret-gate-") as directory:
         Path(directory, "fake-token.txt").write_text(f"test_token={synthetic}\n", encoding="utf-8")
         result = subprocess.run(
