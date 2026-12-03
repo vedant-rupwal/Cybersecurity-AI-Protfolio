@@ -9,7 +9,7 @@ import os
 import binascii
 from typing import Any
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.auth import current_actor
@@ -184,6 +184,17 @@ def list_sources(actor: Actor = Depends(current_actor)) -> list[dict[str, Any]]:
         }
         for source in control_plane.list_sources(actor)
     ]
+
+
+@app.get("/v1/sources/status", tags=["collection"])
+def source_status(
+    stale_after_seconds: int = Query(default=300, ge=30, le=86_400),
+    actor: Actor = Depends(current_actor),
+) -> list[dict[str, Any]]:
+    try:
+        return control_plane.source_status(actor, stale_after_seconds=stale_after_seconds)
+    except ValueError as exc:
+        raise _error(exc) from None
 
 
 @app.post("/v1/telemetry", status_code=202, tags=["collection"])

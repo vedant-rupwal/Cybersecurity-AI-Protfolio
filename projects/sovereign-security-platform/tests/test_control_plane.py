@@ -141,6 +141,10 @@ def test_signed_telemetry_is_metadata_only_and_replay_protected() -> None:
     signature = base64.b64encode(private.sign(envelope.canonical_bytes())).decode("ascii")
     accepted = value.ingest_telemetry(admin, envelope, signature)
     assert accepted == {"accepted": True, "source_id": "collector-1", "sequence": 1, "payload_stored": False}
+    source_status = value.source_status(OPERATOR, stale_after_seconds=30)
+    assert source_status[0]["last_sequence"] == 1
+    assert source_status[0]["last_ingested_at"]
+    assert source_status[0]["stale"] is False
     with pytest.raises(StateConflict, match="replay"):
         value.ingest_telemetry(admin, envelope, signature)
     tampered = TelemetryEnvelope("collector-1", 2, "auth.failure", envelope.observed_at, envelope.classification, "b" * 64)

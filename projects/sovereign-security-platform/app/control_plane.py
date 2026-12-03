@@ -8,7 +8,7 @@ approval and capability checks before it can perform a customer-side action.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
-from datetime import datetime
+from datetime import datetime, timedelta
 import hashlib
 import json
 from pathlib import Path
@@ -64,6 +64,7 @@ class ControlPlane:
         self._audit: list[AuditEvent] = []
         self._sources: dict[str, SourceIdentity] = {}
         self._source_offsets: dict[str, int] = {}
+        self._source_last_seen: dict[str, datetime] = {}
         self._audit_chain_verified = True
         if db_path:
             if db_path != ":memory:":
@@ -222,11 +223,14 @@ class ControlPlane:
             )
         for (event_json,) in self._db.execute("SELECT event_json FROM control_audit ORDER BY rowid"):
             data = json.loads(event_json)
-            self._audit.append(AuditEvent(
+            event = AuditEvent(
                 event_id=data["event_id"], tenant_id=data["tenant_id"], event_type=data["event_type"], actor=data["actor"],
                 object_id=data["object_id"], created_at=self._dt(data["created_at"]), details=data["details"],
                 previous_hash=data.get("previous_hash", ""), event_hash=data.get("event_hash", ""),
-            ))
+            )
+            self._audit.append(event)
+            if event.event_type == "telemetry_ingested":
+                self._source_last_seen[event.object_id] = event.created_at
         self._verify_audit_chain()
         for (source_json,) in self._db.execute("SELECT source_json FROM control_sources"):
             data = json.loads(source_json)
@@ -382,7 +386,28 @@ class ControlPlane:
                 "payload_sha256": envelope.payload_sha256,
                 "payload_stored": False,
             })
+            self._source_last_seen[source.source_id] = self._audit[-1].created_at
             return {"accepted": True, "source_id": source.source_id, "sequence": envelope.sequence, "payload_stored": False}
+
+    def source_status(self, actor: Actor, *, stale_after_seconds: int = 300) -> list[dict[str, Any]]:
+        """Return tenant-scoped collector freshness without exposing payloads."""
+        if not isinstance(stale_after_seconds, int) or not 30 <= stale_after_seconds <= 86_400:
+            raise ValueError("stale threshold must be between 30 and 86400 seconds")
+        now = utc_now()
+        with self._lock:
+            status: list[dict[str, Any]] = []
+            for source in self._sources.values():
+                if source.tenant_id != actor.tenant_id:
+                    continue
+                last_seen = self._source_last_seen.get(source.source_id)
+                status.append({
+                    "source_id": source.source_id,
+                    "tenant_id": source.tenant_id,
+                    "last_sequence": self._source_offsets.get(source.source_id, 0),
+                    "last_ingested_at": last_seen.isoformat() if last_seen else None,
+                    "stale": last_seen is None or now - last_seen > timedelta(seconds=stale_after_seconds),
+                })
+            return status
 
     def submit_job(
         self,

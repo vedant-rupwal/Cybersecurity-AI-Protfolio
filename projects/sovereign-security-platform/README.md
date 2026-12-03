@@ -19,6 +19,7 @@ default: it does not call an external model, collector, or update service.
 - Exact-host, exact-port egress allowlisting with deny-by-default behavior.
 - Ed25519 verification of signed software, model, and threat-intelligence bundles.
 - Ed25519-signed telemetry envelopes with monotonic sequence checks and digest-only storage.
+- Tenant-scoped collector freshness status with last accepted sequence, last-seen timestamp, and bounded stale thresholds.
 - A local inference gateway that requires a pinned model artifact and rejects missing backends.
 - A read-only connector registry with declared source types, batch limits, cursor bounds, and egress policy checks.
 - A local plain/gzip line connector that reads within an explicit path boundary, hashes records, signs metadata, and never stores the source line.
@@ -94,9 +95,10 @@ batch, computes a SHA-256 digest for each record, signs the envelope with a
 customer-held Ed25519 key, and submits only the envelope to the local control
 plane. Sequence numbers prevent replay, the source path is restricted to an
 explicit allowlisted root, and the raw line remains in the customer's source
-system. Production adapters should replace the fixture line connector with
-native endpoint, cloud, EDR, identity, DNS, network, and code integrations
-using the same contract.
+system. `GET /v1/sources/status` reports last accepted sequence and bounded
+staleness per tenant so a silent collector is visible. Production adapters
+should replace the fixture line connector with native endpoint, cloud, EDR,
+identity, DNS, network, and code integrations using the same contract.
 
 See the [threat model](security/threat-model.md) for the trust boundaries,
 admission rules, current controls, and residual risks.
