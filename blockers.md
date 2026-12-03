@@ -6,14 +6,14 @@ This file records failures, unavailable systems, and missing access that slow or
 
 ### B-001 — Ubuntu WSL VM will not start
 
-- **Status:** Active
+- **Status:** Partially resolved — WSL starts; Docker/Compose verification pending
 - **Logged:** 2026-12-02 22:45:18 -06:00
 - **First observed:** 2026-12-02, exact time not captured in the tool transcript
 - **Symptom:** `wsl.exe -d Ubuntu -u root -- echo WSL_OK` returns `Wsl/Service/CreateInstance/CreateVm/E_ABORT` or `Wsl/Service/E_UNEXPECTED` with “Operation aborted” / “Catastrophic failure.” `wsl.exe --list --verbose` still lists Ubuntu as stopped.
 - **Context:** Ubuntu's VHD was moved to `D:\WSL\Ubuntu\ext4.vhdx` because C: was nearly full. The VHD exists on D:, D: is healthy, and the WSL registry `BasePath` points to `D:\WSL\Ubuntu`. The move initially failed after transferring the VHD, so the path was repaired and Docker did start once afterward.
 - **Impact:** Docker cannot be started locally. Hosted CI now rebuilds and scans the Alpine API image, but local image signing, admission, and Compose-dependent demonstrations remain unavailable for Weeks 4 and 23.
 - **What would help:** Restart Windows, then run `wsl.exe -d Ubuntu -u root -- echo WSL_OK`. If it still fails, provide the resulting WSL error or restore WSL/virtualization service access. Do not unregister Ubuntu or delete `D:\WSL\Ubuntu\ext4.vhdx`; it contains the Docker volumes and local stack.
-- **Resolution record:** Leave blank until `wsl.exe -d Ubuntu -u root -- echo WSL_OK` succeeds and `docker ps` shows the expected stack.
+- **Resolution record:** WSL startup succeeded on 2026-12-03 10:51:37 -06:00; leave B-001 open only until `wsl.exe -d Ubuntu -u root -- docker ps` and the expected Compose stack check succeed.
 - **Update 2026-12-03 00:00:35 -06:00:** `wsl -d Ubuntu -- echo ready` returned `Wsl/Service/E_UNEXPECTED` (`Catastrophic failure`). The VHD remains at `D:\WSL\Ubuntu\ext4.vhdx` and registration still points to `D:\WSL\Ubuntu`; a non-destructive WSL service restart could not open the service. No unregister, delete, or VHD overwrite was attempted.
 - **Update 2026-12-03 00:42:09 -06:00:** User-side checks show WSL 3.0.5 updated, `HypervisorPresent=True`, and `WSLService`, `vmcompute`, and `hns` running on physical Lenovo model `20UD000CUS`; Ubuntu still fails with `Failed to detect nested virtualization support, ERROR_INVALID_DATA`. Next safe checks are elevated one-feature-at-a-time status, BIOS Intel Virtualization/VT-d, and `bcdedit /set hypervisorlaunchtype auto` followed by reboot.
 - **Latest check:** 2026-12-02 23:02:33 -06:00 — the same command still returned `Wsl/Service/CreateInstance/CreateVm/E_ABORT`. No resolution action has been taken.
@@ -56,6 +56,15 @@ This file records failures, unavailable systems, and missing access that slow or
 - **What would help:** Use WSL for runtime checks, or configure an approved WSL networking/port-forwarding arrangement and verify it with an explicit health request. Do not expose the database port publicly.
 - **Resolution record:** Add the exact Windows request and successful response timestamp when reproducible.
 
+### B-005 — Windows component store repair source unavailable
+
+- **Status:** Active maintenance limitation; does not currently block WSL startup
+- **Logged:** 2026-12-03 10:51:37 -06:00
+- **Symptom:** `DISM /Online /Cleanup-Image /ScanHealth` reports `The component store is repairable`, but `/RestoreHealth` returns `0x800f0915` because matching repair content cannot be found.
+- **Impact:** Windows component-store repair remains incomplete. WSL now starts successfully, so this is not currently blocking the portfolio runtime.
+- **What would help:** A matching Windows installation source/ISO for the installed build, edition, and language, or a Windows Update payload that supplies the missing repair content. Do not use a mismatched ISO or manually replace system binaries.
+- **Resolution record:** Add the successful `/RestoreHealth` result and a clean follow-up `DISM /ScanHealth` result.
+
 ### B-001 update — WSL nested-virtualization detection remains broken
 
 - **Update 2026-12-03 00:52:20 -06:00:** User supplied an elevated `Win32_Processor` check showing `AMD Ryzen 7 PRO 4750U` with `VirtualizationFirmwareEnabled=True`; Windows also reports `HypervisorPresent=True`, and the WSL/Virtual Machine Platform/Hypervisor Platform features and services are enabled. The remaining `wsl -d Ubuntu -- echo WSL_OK` failure is `Failed to detect nested virtualization support: ERROR_INVALID_DATA` followed by `Wsl/Service/E_UNEXPECTED`. This rules out the usual firmware-disabled cause but does not prove that the WSL VM can start. Microsoft’s WSL tracker documents the same warning as a recent detection bug; B-001 remains active until WSL starts or a supported servicing fix is installed. No VHD unregister, deletion, or overwrite was attempted.
@@ -69,6 +78,8 @@ This file records failures, unavailable systems, and missing access that slow or
 - **Update 2026-12-03 09:38:40 -06:00:** Pasted service/log output shows RPC, DCOM, WMI, and TrustedInstaller are running; `BITS` and `wuauserv` are stopped/manual. DISM repeatedly logged `0x8007000e` while enumerating capabilities and the latest run finalized with `0x800706be`. This shifts the next diagnosis toward virtual-memory/system-resource pressure or CBS component-store resource exhaustion, not an RPC service being stopped. Pagefile, memory, and CBS resource checks are pending.
 - **Update 2026-12-03 09:44:54 -06:00:** The memory/pagefile output is decisive: `FreeVirtualMemory` was only 564,676 KB, `TotalVirtualMemorySize` equaled physical memory, `Win32_PageFileUsage` returned no rows, and `PagingFiles`/`ExistingPageFiles` were empty. Windows has no pagefile configured. This explains the repeated DISM `0x8007000e` capability-enumeration failures; SFC was still running at 7% when the output was pasted. Next safe action is to let SFC finish, enable a system-managed pagefile on a drive with sufficient free space, reboot, and retry DISM/WSL.
 - **Update 2026-12-03 09:59:54 -06:00:** SFC completed with `Windows Resource Protection did not find any integrity violations`. Disk space is sufficient (`C:` 13.6 GB free, `D:` 184.4 GB free), but `Win32_PageFileUsage` is still empty. This rules out ordinary protected-system-file corruption and confirms the pagefile configuration is the next repair action.
+- **Update 2026-12-03 10:51:37 -06:00:** After enabling the pagefile and rerunning DISM, `DISM /Online /Cleanup-Image /ScanHealth` completed with `The component store is repairable`, while `/RestoreHealth` returned `0x800f0915` because matching repair content was unavailable. Crucially, `wsl -d Ubuntu -- echo WSL_OK` returned `WSL_OK`; the WSL VM startup failure is resolved. Docker/Compose still needs a direct check before B-001 can be fully closed.
+- **Resolution record:** WSL startup verified at 2026-12-03 10:51:37 -06:00. Full closure awaits `wsl -d Ubuntu -- docker ps` and the expected Compose stack check.
 
 ## Resolved blockers
 
