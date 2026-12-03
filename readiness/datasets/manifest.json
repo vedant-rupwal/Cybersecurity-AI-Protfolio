@@ -82,6 +82,93 @@
       "reason": "user authorization recorded; publisher access terms/registration and retention approval remain pending"
     },
     {
+      "id": "lanl-arcs-2015-bounded-sample",
+      "source_url": "https://csr.lanl.gov/data/cyber1/",
+      "type": "restricted_research_dataset",
+      "project": "zero-trust-cloud-architecture; automated-security-operations",
+      "status": "acquired_sample",
+      "license_verification_required": false,
+      "license": "CC0 1.0 (source description supplied by user)",
+      "authorization_required": true,
+      "user_authorized": true,
+      "permitted_use": "offline bounded security-event inspection and explicitly labeled research benchmarks only",
+      "retention": "retain only while the sample benchmark is active; record deletion when retired",
+      "files": [
+        {
+          "path": "datasets/lanl-2015/auth.txt.gz.sample",
+          "bytes": 8388608,
+          "sha256": "fc56788685963e1313eb6060d84e89826af2f712d2b2c5d041fba69f7d8b5e84"
+        },
+        {
+          "path": "datasets/lanl-2015/proc.txt.gz.sample",
+          "bytes": 8388608,
+          "sha256": "e1ac1995362ec02567979b5bc557e4aec3042cecc38e92dbc6e92bb1ffc89100"
+        },
+        {
+          "path": "datasets/lanl-2015/flows.txt.gz.sample",
+          "bytes": 8388608,
+          "sha256": "1d49d5b25bb984781654bddee9fa211b77ef433e553aeac27b056ac8983ac190"
+        },
+        {
+          "path": "datasets/lanl-2015/dns.txt.gz.sample",
+          "bytes": 8388608,
+          "sha256": "292306f607011476613789180fb2b14152ea7d2571e0321fbcd9d552cf04f516"
+        },
+        {
+          "path": "datasets/lanl-2015/redteam.txt.gz",
+          "bytes": 4846,
+          "sha256": "606635837c684ad11e464075ecf97bc5df325ff7d7f64614d2d8c8af18051669",
+          "record_count": 749
+        }
+      ],
+      "evidence": "readiness/datasets/lanl-2015-sample-assessment-2026-12-03.md",
+      "limitations": "Large archives are 8 MiB gzip prefixes, not complete datasets; full decompression and application ingestion were not run."
+    },
+    {
+      "id": "lanl-arcs-2015-local-files",
+      "source_url": "https://csr.lanl.gov/data/cyber1/",
+      "type": "restricted_research_dataset",
+      "project": "zero-trust-cloud-architecture; automated-security-operations",
+      "status": "acquired_partial",
+      "license_verification_required": false,
+      "license": "CC0 1.0 (source description supplied by user)",
+      "authorization_required": true,
+      "user_authorized": true,
+      "permitted_use": "offline bounded inspection and explicitly labeled research benchmarks only",
+      "retention": "retain only while the benchmark is active; record deletion when retired",
+      "files": [
+        {
+          "path": "datasets/proc.txt.gz",
+          "bytes": 2358611874,
+          "sha256": "AF82F47EBF3FFC6DC392A01F890CAA6157A5C7581A2CF0B1821801347F293AE4"
+        },
+        {
+          "path": "datasets/flows.txt.gz",
+          "bytes": 1083479090,
+          "sha256": "60E0CFEAE74F820E7DAD42A06291941BD329B547439F12705435927278082F98"
+        },
+        {
+          "path": "datasets/dns.txt.gz",
+          "bytes": 185104940,
+          "sha256": "3E1CB718BAA6BE7AF7BD376324285BE45D99EE2563D22BC4ABF023572120CAB9"
+        },
+        {
+          "path": "datasets/redteam.txt.gz",
+          "bytes": 4846,
+          "sha256": "606635837C684AD11E464075ECF97BC5DF325FF7D7F64614D2D8C8AF18051669",
+          "record_count": 749
+        },
+        {
+          "path": "datasets/Unconfirmed 990821.crdownload",
+          "bytes_at_inventory": 4815524785,
+          "expected_bytes": 7626505158,
+          "status": "download_in_progress"
+        }
+      ],
+      "evidence": "readiness/datasets/lanl-2015-local-inventory-2026-12-03.md",
+      "limitations": "Auth is still a browser temporary file and is not complete; full-file decompression and application ingestion have not been run."
+    },
+    {
       "id": "lanl-2017-day02-mirror-sample",
       "source_url": "https://lanl.ma.ic.ac.uk/data/2017/",
       "type": "restricted_research_dataset",

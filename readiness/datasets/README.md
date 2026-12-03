@@ -4,7 +4,7 @@ This directory records dataset acquisition decisions and reproducible metadata. 
 
 ## Safety boundary
 
-- The LANL ARCS event corpora are source-gated. User authorization is recorded, but the source access terms, permitted use, retention, and any registration/acceptance step must still be completed before download or processing.
+- The LANL ARCS full corpora remain governed research data. A user-supplied publisher data-fence link and CC0 terms enabled bounded/local sample acquisition; full-file processing, retention approval, and production use remain separate decisions.
 - CIC-IDS2017 is also source-gated until its current terms, citation requirements, and retention decision are recorded; user authorization alone does not bypass the publisher's access controls.
 - AgentDojo installation is deferred until dependency isolation and license review are complete; installing it into a project environment would change the environment under test.
 - Public feeds and research repositories are acquired only into the ignored `datasets/` directory. Their code/data are untrusted inputs and are not imported into production paths.
@@ -28,7 +28,7 @@ The script records:
 
 The acquisition result is written to [acquisition-results.json](acquisition-results.json). A result of `acquired` means only that the public bytes were downloaded and hashed; it does not mean that a dataset is representative, safe for production, or approved for customer data.
 
-The bounded LANL mirror sample has a separate [integrity and scope assessment](lanl-sample-assessment-2026-12-03.md); the full mirror and Hugging Face copy were not downloaded.
+The bounded LANL 2017 mirror sample has a separate [integrity and scope assessment](lanl-sample-assessment-2026-12-03.md). The user-supplied LANL 2015 files already present locally have a separate [local inventory](lanl-2015-local-inventory-2026-12-03.md), and the bounded data-fence sample has a separate [source, integrity, and scope assessment](lanl-2015-sample-assessment-2026-12-03.md). The Hugging Face copy was not downloaded in full.
 
 ## Classification and retention defaults
 
