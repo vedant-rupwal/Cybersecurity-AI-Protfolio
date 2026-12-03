@@ -19,6 +19,8 @@ The command-line principal is a **local demonstration input**. It is not authent
 
 `src/answer.py` is a citation-first local answer adapter: it refuses to answer without authorized sources and copies only the source text returned after authorization. It is a deterministic grounding control, not a claim of production LLM quality.
 
+`src/identity.py` provides strict RS256/issuer/audience/tenant/department/role validation for injection into the API, and `src/key_provider.py` demonstrates a versioned tenant-key boundary with rotation. These are integration contracts; production deployment still needs a managed OIDC/JWKS service and KMS-backed key provider.
+
 An optional semantic retriever uses a locally cached `sentence-transformers/all-MiniLM-L6-v2` revision with offline mode and `local_files_only=True`. It filters by tenant and department before embedding documents. Run `python benchmarks/measure_retrieval.py` to compare it with lexical retrieval on four synthetic questions. This benchmark is too small to support a general quality claim.
 Install `requirements-semantic.txt` in a separate environment if the embedding model is not already available locally; the pinned model revision must also be cached before offline execution. The measured local run is recorded in [the baseline report](benchmarks/local-baseline-2026-12-02.md).
 
