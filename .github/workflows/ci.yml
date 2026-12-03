@@ -100,6 +100,8 @@ jobs:
           persist-credentials: false
       - name: Build Zero Trust API image
         run: docker build --pull --tag portfolio-api:ci projects/zero-trust-cloud-architecture
+      - name: Build sovereign platform image
+        run: docker build --pull --tag sovereign-security-platform:ci projects/sovereign-security-platform
       - name: Verify container startup and health
         run: |
           set -euo pipefail
@@ -139,6 +141,43 @@ jobs:
           version: v0.73.0
           format: json
           output: trivy-image-report.json
+          severity: HIGH,CRITICAL
+          exit-code: '0'
+      - name: Verify sovereign platform container startup and health
+        run: |
+          set -euo pipefail
+          docker run --detach --name sovereign-platform-smoke \
+            --publish 18001:8000 \
+            --env PLATFORM_AUTH_SECRET=ci-only-secret-0123456789abcdef0123456789abcdef \
+            --read-only --tmpfs /tmp \
+            --cap-drop ALL --security-opt no-new-privileges:true \
+            sovereign-security-platform:ci
+          cleanup() { docker rm --force sovereign-platform-smoke >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          set +e
+          health_status=1
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error http://127.0.0.1:18001/healthz > sovereign-platform-healthz.json; then
+              health_status=0
+              break
+            fi
+            sleep 2
+          done
+          set -e
+          docker logs sovereign-platform-smoke > sovereign-platform-smoke.log 2>&1 || true
+          if [ "$health_status" -ne 0 ]; then
+            cat sovereign-platform-smoke.log >&2
+            exit "$health_status"
+          fi
+          printf 'healthz=%s\n' "$(cat sovereign-platform-healthz.json)" > sovereign-platform-deployment-smoke.txt
+      - name: Scan sovereign platform image
+        uses: aquasecurity/trivy-action@a9c7b0f06e461d9e4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: sovereign-security-platform:ci
+          version: v0.73.0
+          format: json
+          output: sovereign-platform-trivy-report.json
           severity: HIGH,CRITICAL
           exit-code: '0'
       - name: Generate image SBOM
@@ -212,6 +251,8 @@ jobs:
             deployment-smoke.txt
             container-smoke.log
             container-smoke.inspect.json
+            sovereign-platform-deployment-smoke.txt
+            sovereign-platform-smoke.log
           if-no-files-found: warn
       - name: Upload image scan evidence
         if: always()
@@ -219,6 +260,13 @@ jobs:
         with:
           name: image-trivy-report
           path: trivy-image-report.json
+          if-no-files-found: warn
+      - name: Upload sovereign platform scan evidence
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb480b1 # v4.3.3
+        with:
+          name: sovereign-platform-trivy-report
+          path: sovereign-platform-trivy-report.json
           if-no-files-found: warn
       - name: Apply release policy to built image
         run: python projects/secure-devsecops-pipeline/src/evaluate_findings.py trivy-image-report.json
