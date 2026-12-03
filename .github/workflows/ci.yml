@@ -71,7 +71,7 @@ jobs:
           python -m pip install pip-audit==2.10.1
           python -m pip_audit --strict -r projects/zero-trust-cloud-architecture/requirements.txt
       - name: Scan repository dependencies
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0 commit
         with:
           scan-type: fs
           scan-ref: .
@@ -81,7 +81,7 @@ jobs:
           exit-code: '1'
       - name: Upload repository scan evidence
         if: always()
-        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: repository-trivy-report
           path: trivy-report.json
@@ -134,7 +134,7 @@ jobs:
           finished_ms="$(date +%s%3N)"
           printf 'healthz=%s\nstartup_ms=%s\n' "$(cat healthz.json)" "$((finished_ms - started_ms))" > deployment-smoke.txt
       - name: Scan built API image
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0 commit
         with:
           scan-type: image
           image-ref: portfolio-api:ci
@@ -172,7 +172,7 @@ jobs:
           fi
           printf 'healthz=%s\n' "$(cat sovereign-platform-healthz.json)" > sovereign-platform-deployment-smoke.txt
       - name: Scan sovereign platform image
-        uses: aquasecurity/trivy-action@a9c7b0f06e461d9e4b4d1711f154ee024b8d7ab8 # v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0 commit
         with:
           scan-type: image
           image-ref: sovereign-security-platform:ci
@@ -182,7 +182,7 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '0'
       - name: Generate image SBOM
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0 commit
         with:
           scan-type: image
           image-ref: portfolio-api:ci
@@ -240,7 +240,7 @@ jobs:
           fi
       - name: Upload image SBOM evidence
         if: always()
-        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: image-supply-chain-evidence
           path: |
@@ -257,14 +257,14 @@ jobs:
           if-no-files-found: warn
       - name: Upload image scan evidence
         if: always()
-        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: image-trivy-report
           path: trivy-image-report.json
           if-no-files-found: warn
       - name: Upload sovereign platform scan evidence
         if: always()
-        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb480b1 # v4.3.3
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: sovereign-platform-trivy-report
           path: sovereign-platform-trivy-report.json
