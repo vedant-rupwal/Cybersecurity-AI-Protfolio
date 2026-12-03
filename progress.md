@@ -45,8 +45,8 @@ After each material action, record `YYYY-MM-DD HH:mm:ss zzz`, the week number, t
 | 6 | AI privacy and evaluation | Complete (local contract) | Offline egress, 100 labeled source evaluations, signed identity contract, and versioned managed-key adapter are tested; production OIDC/KMS deployment remains a stated limitation |
 | 7 | Adversarial AI benchmark | Complete (local) | Retrieval baseline plus 30 generated-output, prompt-injection, and tool-policy cases pass the deterministic safe-decision harness; external-model coverage remains a limitation |
 | 8 | AI hardening | Complete (local policy harness) | Output validation, 20 benign/20 unsafe false-blocking study, and fail-closed regression gate are tested; external-model regression remains a limitation |
-| 9 | Security telemetry | In progress | Live identity, API, database and model event ingestion; local multi-source correlation exists |
-| 10 | Incident response | In progress | Response timing, SIEM integration, and production runbook validation |
+| 9 | Security telemetry | Complete (local) | Four-source normalization, malformed/replay rejection, and actor/time correlation are tested; live SIEM/queue ingestion and clock-skew testing remain open |
+| 10 | Incident response | Complete (local runbook) | Five-case response timing and approval-gated containment are measured; live SIEM integration, responder workflow, and production runbook validation remain open |
 | 11 | Risk and governance | In progress | Risk owners, control mappings, calibrated assumptions; local sensitivity analysis exists |
 | 12 | Portfolio publication | Open | Six case studies, demos, published repository links |
 | 13 | AI scale and reliability | Open | Load benchmark, indexing throughput, recovery tests |
@@ -99,3 +99,6 @@ After each material action, record `YYYY-MM-DD HH:mm:ss zzz`, the week number, t
 - Governance model: 8 tests passing; reproducible illustrative simulation and six economic scenarios. The first risk-model sample selects no controls under its assumptions, while the separate governance economics scenario selects two under different assumptions.
 
 These are local checks, not enterprise acceptance results. Docker container execution and the private database network are now verified in Ubuntu WSL2. The Windows host could not reach the WSL-bound localhost ports in this environment.
+
+- 2026-12-03 00:52:20 -06:00 — Week 9 telemetry increment: added an append-only boundary for identity, API, database, and model events. It validates required fields and timezone-aware timestamps, rejects malformed events and replayed IDs, and emits only normalized records to correlation. The four-source synthetic run accepted 6 rows, rejected 1 malformed row plus 1 duplicate, and produced one actor-scoped incident. See `projects/automated-security-operations/benchmarks/telemetry-ingestion-2026-12-03.md`.
+- 2026-12-03 00:52:20 -06:00 — Week 10 response increment: added deterministic timing and regression checks for detection, explicit approval, and containment. Five synthetic incidents measured mean total latency 51.0 seconds, p50 48.0 seconds, and p95 79.0 seconds; all state changes required exact incident-scoped approval. See `projects/automated-security-operations/benchmarks/response-timing-2026-12-03.md`.

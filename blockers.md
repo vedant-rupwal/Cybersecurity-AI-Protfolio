@@ -56,6 +56,11 @@ This file records failures, unavailable systems, and missing access that slow or
 - **What would help:** Use WSL for runtime checks, or configure an approved WSL networking/port-forwarding arrangement and verify it with an explicit health request. Do not expose the database port publicly.
 - **Resolution record:** Add the exact Windows request and successful response timestamp when reproducible.
 
+### B-001 update — WSL nested-virtualization detection remains broken
+
+- **Update 2026-12-03 00:52:20 -06:00:** User supplied an elevated `Win32_Processor` check showing `AMD Ryzen 7 PRO 4750U` with `VirtualizationFirmwareEnabled=True`; Windows also reports `HypervisorPresent=True`, and the WSL/Virtual Machine Platform/Hypervisor Platform features and services are enabled. The remaining `wsl -d Ubuntu -- echo WSL_OK` failure is `Failed to detect nested virtualization support: ERROR_INVALID_DATA` followed by `Wsl/Service/E_UNEXPECTED`. This rules out the usual firmware-disabled cause but does not prove that the WSL VM can start. Microsoft’s WSL tracker documents the same warning as a recent detection bug; B-001 remains active until WSL starts or a supported servicing fix is installed. No VHD unregister, deletion, or overwrite was attempted.
+- **What would help next:** In elevated PowerShell, capture the full processor flags with `Get-CimInstance Win32_Processor | Format-List Name,VirtualizationFirmwareEnabled,VMMonitorModeExtensions,SecondLevelAddressTranslationExtensions`, then collect `Get-WinEvent -LogName 'Microsoft-Windows-Hyper-V-Compute-Admin' -MaxEvents 30` and `wsl --version`. If all processor flags are true, the next safe step is a WSL log bundle or Microsoft servicing update—not changing the D: VHD.
+
 ## Resolved blockers
 
 No active blocker has been resolved since this log was created. Historical incidents remain documented in the active entries so their recovery can be verified rather than assumed.

@@ -1,0 +1,77 @@
+{
+  "suite": "approval-gated-response-timing-v1",
+  "generated_at": "2026-12-03T00:52:03-06:00",
+  "cases": [
+    {
+      "incident_id": "INC-runbook-1",
+      "signal_at": "2026-01-01T12:01:00+00:00",
+      "detected_at": "2026-01-01T12:01:04+00:00",
+      "approved_at": "2026-01-01T12:01:39+00:00",
+      "contained_at": "2026-01-01T12:01:42+00:00",
+      "detection_latency_seconds": 4.0,
+      "approval_latency_seconds": 35.0,
+      "containment_latency_seconds": 3.0,
+      "total_latency_seconds": 42.0,
+      "containment_changed": true
+    },
+    {
+      "incident_id": "INC-runbook-2",
+      "signal_at": "2026-01-01T12:02:00+00:00",
+      "detected_at": "2026-01-01T12:02:07+00:00",
+      "approved_at": "2026-01-01T12:02:57+00:00",
+      "contained_at": "2026-01-01T12:03:01+00:00",
+      "detection_latency_seconds": 7.0,
+      "approval_latency_seconds": 50.0,
+      "containment_latency_seconds": 4.0,
+      "total_latency_seconds": 61.0,
+      "containment_changed": true
+    },
+    {
+      "incident_id": "INC-runbook-3",
+      "signal_at": "2026-01-01T12:03:00+00:00",
+      "detected_at": "2026-01-01T12:03:03+00:00",
+      "approved_at": "2026-01-01T12:03:23+00:00",
+      "contained_at": "2026-01-01T12:03:25+00:00",
+      "detection_latency_seconds": 3.0,
+      "approval_latency_seconds": 20.0,
+      "containment_latency_seconds": 2.0,
+      "total_latency_seconds": 25.0,
+      "containment_changed": true
+    },
+    {
+      "incident_id": "INC-runbook-4",
+      "signal_at": "2026-01-01T12:04:00+00:00",
+      "detected_at": "2026-01-01T12:04:09+00:00",
+      "approved_at": "2026-01-01T12:05:14+00:00",
+      "contained_at": "2026-01-01T12:05:19+00:00",
+      "detection_latency_seconds": 9.0,
+      "approval_latency_seconds": 65.0,
+      "containment_latency_seconds": 5.0,
+      "total_latency_seconds": 79.0,
+      "containment_changed": true
+    },
+    {
+      "incident_id": "INC-runbook-5",
+      "signal_at": "2026-01-01T12:05:00+00:00",
+      "detected_at": "2026-01-01T12:05:05+00:00",
+      "approved_at": "2026-01-01T12:05:45+00:00",
+      "contained_at": "2026-01-01T12:05:48+00:00",
+      "detection_latency_seconds": 5.0,
+      "approval_latency_seconds": 40.0,
+      "containment_latency_seconds": 3.0,
+      "total_latency_seconds": 48.0,
+      "containment_changed": true
+    }
+  ],
+  "summary": {
+    "count": 5,
+    "total_mean_seconds": 51.0,
+    "total_p50_seconds": 48.0,
+    "total_p95_seconds": 79.0,
+    "all_containment_decisions_changed": true
+  },
+  "passed": true,
+  "limitations": [
+    "synthetic timestamps; approval is simulated; no SIEM or production responder was contacted"
+  ]
+}

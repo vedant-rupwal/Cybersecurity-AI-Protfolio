@@ -1,8 +1,8 @@
 # Automated security operations
 
-**Stage:** Offline detection and multi-source correlation prototype with approval-gated synthetic containment. No SIEM ingestion, live telemetry, or measured production response time yet.
+**Stage:** Offline four-source telemetry ingestion, multi-source correlation, and approval-gated response-timing prototype. No live SIEM, queue, or production responder is connected.
 
-The detector groups synthetic events by actor and finds repeated failed logins within a rolling ten-minute window. It emits alerts with evidence event IDs. The next increment will add identity, API, database, and AI application telemetry, then controlled incident scenarios and an approval-gated response playbook.
+The detector groups synthetic events by actor and finds repeated failed logins within a rolling ten-minute window. It emits alerts with evidence event IDs. `src/telemetry.py` validates identity, API, database, and model events, rejects malformed rows and replayed IDs, and hands only normalized records to correlation. `src/response.py` measures detection, approval, and containment phases without touching real systems.
 
 ## Run
 
@@ -20,3 +20,5 @@ The four synthetic benchmark scenarios test a rapid burst, distributed failures,
 `src/correlate.py` joins identity, privilege, AI, and database signals by actor and time window. `src/playbook.py` requires exact incident-scoped approval before changing state. See [the correlation report](benchmarks/correlation-response-2026-12-02.md).
 
 Run `python benchmarks/validate_detection.py` for a 20-case controlled study of recall and false-positive rate. See [the validation report](benchmarks/false-positive-study-2026-12-02.md).
+
+Run `python benchmarks/telemetry_ingestion.py` for four-source normalization/replay evidence and `python benchmarks/response_timing.py` for the approval-gated timing runbook. The generated reports explicitly distinguish synthetic local evidence from live SIEM and production response validation.

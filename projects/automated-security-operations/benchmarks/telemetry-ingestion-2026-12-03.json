@@ -1,0 +1,44 @@
+{
+  "suite": "four-source-telemetry-ingestion-v1",
+  "generated_at": "2026-12-03T00:52:12-06:00",
+  "sources": [
+    "api",
+    "database",
+    "identity",
+    "model"
+  ],
+  "input_events": 8,
+  "accepted": 6,
+  "rejected": 2,
+  "total_accepted": 6,
+  "total_rejected": 2,
+  "duplicate_replay_rejected": true,
+  "incidents": [
+    {
+      "incident_id": "INC-alice-api-1",
+      "actor": "alice",
+      "risk_score": 100,
+      "signal_types": [
+        "ai_request",
+        "api_request",
+        "db_access",
+        "login_failed",
+        "privilege_changed"
+      ],
+      "evidence_ids": [
+        "api-1",
+        "db-1",
+        "id-1",
+        "id-2",
+        "model-1"
+      ],
+      "window_start": "2026-01-01T10:00:00+00:00",
+      "status": "open"
+    }
+  ],
+  "ingest_elapsed_ms": 0.147,
+  "passed": true,
+  "limitations": [
+    "synthetic offline events; no live SIEM, queue, or clock-skew measurement"
+  ]
+}
