@@ -102,6 +102,29 @@ jobs:
           output: trivy-image-report.json
           severity: HIGH,CRITICAL
           exit-code: '0'
+      - name: Generate image SBOM
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: portfolio-api:ci
+          version: v0.73.0
+          format: spdx-json
+          output: trivy-image-sbom.spdx.json
+          exit-code: '0'
+      - name: Record image identity and SBOM hash
+        run: |
+          docker image inspect portfolio-api:ci --format '{{.Id}}' > image-id.txt
+          sha256sum trivy-image-sbom.spdx.json > image-sbom.sha256
+      - name: Upload image SBOM evidence
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: image-supply-chain-evidence
+          path: |
+            trivy-image-sbom.spdx.json
+            image-id.txt
+            image-sbom.sha256
+          if-no-files-found: error
       - name: Upload image scan evidence
         if: always()
         uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
