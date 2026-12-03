@@ -74,6 +74,13 @@ jobs:
           format: json
           output: trivy-report.json
           exit-code: '0'
+      - name: Upload repository scan evidence
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: repository-trivy-report
+          path: trivy-report.json
+          if-no-files-found: error
       - name: Apply release policy to scan report
         run: python projects/secure-devsecops-pipeline/src/evaluate_findings.py trivy-report.json
 
@@ -96,5 +103,12 @@ jobs:
           output: trivy-image-report.json
           severity: HIGH,CRITICAL
           exit-code: '0'
+      - name: Upload image scan evidence
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: image-trivy-report
+          path: trivy-image-report.json
+          if-no-files-found: error
       - name: Apply release policy to built image
         run: python projects/secure-devsecops-pipeline/src/evaluate_findings.py trivy-image-report.json
