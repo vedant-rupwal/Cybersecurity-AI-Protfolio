@@ -169,6 +169,15 @@ def test_local_inference_requires_a_pinned_model_and_backend() -> None:
     assert result.mode == "local"
     assert result.prompt_sha256 == hashlib.sha256(b"analyze").hexdigest()
 
+    class LeakingBackend:
+        def generate(self, *, model_id: str, prompt: str, context_refs: list[str] | tuple[str, ...]) -> str:
+            return "api_key=do-not-release-123456"
+
+    leaking_gateway = LocalInferenceGateway(LeakingBackend())
+    leaking_gateway.register_model(profile)
+    with pytest.raises(InferenceRejected, match="credential"):
+        leaking_gateway.generate(model_id=profile.model_id, prompt="analyze", context_refs=[], classification="internal")
+
 
 def test_oidc_provider_urls_require_matching_trusted_https_endpoints() -> None:
     validate_provider_urls(

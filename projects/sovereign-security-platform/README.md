@@ -21,6 +21,7 @@ default: it does not call an external model, collector, or update service.
 - Ed25519-signed telemetry envelopes with monotonic sequence checks and digest-only storage.
 - Tenant-scoped collector freshness status with last accepted sequence, last-seen timestamp, and bounded stale thresholds.
 - A local inference gateway that requires a pinned model artifact and rejects missing backends.
+- A deterministic credential-shaped output filter before model results leave the inference boundary.
 - A read-only connector registry with declared source types, batch limits, cursor bounds, and egress policy checks.
 - A local plain/gzip line connector that reads within an explicit path boundary, hashes records, signs metadata, and never stores the source line.
 - A tool catalog that emits no-network OCI sandbox plans with read-only filesystems, dropped capabilities, and resource limits.

@@ -1,6 +1,6 @@
 # Sovereign control-plane implementation evidence
 
-**Recorded:** 2026-12-03 17:48:40 -06:00
+**Recorded:** 2026-12-03 17:50:35 -06:00
 **Repository:** `Cybersecurity-AI-Protfolio`  
 **Environment:** Windows 10 Education 25H2, build 26200; Python 3.13.7; Docker Engine 29.1.3; Docker Compose 2.40.3 when Ubuntu WSL2 was running.
 
@@ -10,6 +10,7 @@ image CI coverage), `c5642fd` (persistent-volume smoke-test fix), `23a30b4`
 chaining), `660a12b` (deterministic tamper tests), `448b24b` (local monitoring
 connector and readiness gate), and `102346f` (verified CI action commit pins).
 The current increment adds connector contracts, collector freshness status,
+sensitive-output screening,
 sandbox planning, the threat model, customer-key
 envelope encryption, tamper-evident audit chaining, a bounded local plain/gzip
 line connector, and an explicit readiness gate.
@@ -31,6 +32,7 @@ model, customer-key envelope encryption, and a hardened container definition.
 - `app/auth.py`: local bootstrap token verification; production OIDC remains required.
 - `app/telemetry.py`: Ed25519-signed, monotonic, digest-only telemetry envelopes.
 - `app/inference.py`: pinned local-model gateway with bounded context and fail-closed backend selection.
+- `app/inference.py`: rejects credential-shaped model output before returning an inference result.
 - `app/oidc.py`: trusted-provider URL validation, RS256/JWKS verification, and active-token introspection.
 - `app/connectors.py`: read-only connector specs, batch/cursor limits, and signed telemetry handoff.
 - `app/connectors.py`: local line connector restricted to an explicit root; gzip/plain records become digest-only signed envelopes.
@@ -52,6 +54,7 @@ model, customer-key envelope encryption, and a hardened container definition.
 | --- | --- | --- | --- |
 | 17:39 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | All platform tests pass, including local connector, deterministic tamper cases, and readiness gate | **16 passed in 3.10s** |
 | 17:48 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | All platform tests pass, including collector freshness status | **16 passed (freshness sequence/timestamp/stale=false assertions included)** |
+| 17:50 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | Model gateway rejects a credential-shaped output while preserving safe advisory output | **16 passed; `api_key=...` output was rejected with `InferenceRejected`** |
 | 17:42 | Hosted workflow [#103](https://github.com/vedant-rupwal/Cybersecurity-AI-Protfolio/actions/runs/47229519671) for `102346f` | Tests, repository scan, and image scan complete | **All three jobs succeeded; image scan completed in 80 seconds** |
 | 17:02 | Production-mode container with `APP_ENV=production`, a 32-byte state key, a named state volume, read-only root filesystem, and dropped capabilities | Encrypted state configuration starts and remains protected | **HTTP 200 health; HTTP 401 without bearer token** |
 | 16:29 | Existing six project suite loop | Existing functionality remains green | **17 + 14 + 13 + 27 + 7 + 28 tests passed** |
@@ -90,6 +93,7 @@ used in this evidence.
 - **Expected:** bootstrap HMAC tokens are not production human identity. **Observed:** the API rejects missing tokens; Keycloak/OIDC integration is still required.
 - **Expected:** no model runtime is bundled. **Observed:** requests fail closed without a registered local backend.
 - **Expected:** the local line connector is a bounded adapter, not a complete enterprise integration. **Observed:** a gzip fixture was read from an allowlisted root, one digest-only signed envelope was verified, and a path escape was rejected; no customer source was used.
+- **Expected:** output screening is a narrow leak guard, not prompt-injection detection. **Observed:** a credential-shaped synthetic output was rejected; semantic prompt-injection evaluation and human review remain open.
 - **Expected:** local derived keys are only a development adapter. **Observed:** encrypted state passed locally; customer KMS/HSM integration remains open.
 
 ## Risk and residual risk

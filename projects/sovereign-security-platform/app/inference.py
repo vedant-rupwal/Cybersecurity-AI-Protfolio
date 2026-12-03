@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
@@ -10,6 +11,13 @@ from typing import Protocol
 
 class InferenceRejected(Exception):
     """Raised when a model request violates local inference policy."""
+
+
+SENSITIVE_OUTPUT = re.compile(
+    r"-----BEGIN [^-]{1,64} PRIVATE KEY-----|"
+    r"(?:api[_-]?key|password|passwd|secret|token|credential)\s*[:=]\s*[^\s,;]{8,}",
+    re.IGNORECASE,
+)
 
 
 class LocalModelBackend(Protocol):
@@ -72,6 +80,8 @@ class LocalInferenceGateway:
         output = self._backend.generate(model_id=model_id, prompt=prompt, context_refs=tuple(context_refs))
         if not isinstance(output, str) or len(output) > profile.max_output_chars:
             raise InferenceRejected("local model output is invalid or exceeds the configured limit")
+        if SENSITIVE_OUTPUT.search(output):
+            raise InferenceRejected("local model output matches a credential pattern")
         return InferenceResult(
             model_id=model_id,
             prompt_sha256=hashlib.sha256(prompt.encode("utf-8")).hexdigest(),

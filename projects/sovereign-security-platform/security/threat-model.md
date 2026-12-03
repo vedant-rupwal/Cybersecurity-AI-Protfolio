@@ -30,7 +30,7 @@ or connectors trusted automatically.
 
 | Threat | Current control | Required next control |
 | --- | --- | --- |
-| Prompt injection in source code, logs, or documents | Agents receive capability-scoped jobs; model gateway requires pinned local model and bounded context references | Context taint labels, instruction/data separation, adversarial regression suite, output policy |
+| Prompt injection in source code, logs, or documents | Agents receive capability-scoped jobs; model gateway requires pinned local model, bounded context references, and credential-shaped output rejection | Context taint labels, instruction/data separation, adversarial regression suite, semantic output policy |
 | Malicious or compromised connector | Read-only connector contract, declared capability, tenant-bound source identity, signed telemetry, monotonic sequence; local file adapter is restricted to an explicit root and emits digests only | Signed connector packages, admission review, isolated connector worker, revocation list |
 | Agent privilege escalation | Known capability registry; remediation capability is separate; tools generate no-network sandbox plans | Runtime admission, per-tool seccomp/AppArmor profile, OCI signature verification, short-lived service identity |
 | Unauthorized remediation | Separate approver, exact action digest, expiry, one-time consumption, replay rejection, dry-run default | Durable approval service, rollback transaction, two-person approval policy by risk tier |
