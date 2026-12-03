@@ -22,6 +22,8 @@ The example assumes a 10% annual significant-incident probability, a triangular 
 
 `benchmarks/risk-register.json` records named owners, explicit assumptions, treatment decisions, review dates, and evidence links. Run `python benchmarks/risk_review.py` to validate the register and generate the timestamped review report. The owners and scores are portfolio assumptions pending human signoff. The [applicability review worksheet](benchmarks/applicability-review-worksheet.md) records the required human decisions without asserting applicability or certification.
 
+The [final reviewer assessment](benchmarks/review-assessment-2026-12-03.md) records provisional applicability decisions and withholds production approval. Its [remediation tracker](benchmarks/review-remediation-tracker-2026-12-03.md) remains open until each item has reproducible evidence and an authorized reviewer decision.
+
 Run `python benchmarks/quantitative_review.py` for seeded loss-distribution sensitivity and `python benchmarks/budget_optimization.py` for constrained control portfolios. These are transparent illustrative scenarios, not calibrated forecasts or approved budgets.
 
 Run `python benchmarks/compliance_review.py` and `python benchmarks/executive_review_check.py` to validate the owned crosswalk and decision-brief readiness. They produce evidence inventories, not certifications or approvals.

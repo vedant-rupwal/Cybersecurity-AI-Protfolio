@@ -23,3 +23,7 @@ This worksheet turns the evidence crosswalk into a reviewable decision record. I
 5. Obtain owner and risk-acceptance sign-off before calling the review complete.
 
 Until those decisions are recorded, the crosswalk remains `review_required` and no compliance or certification claim is permitted.
+
+## Provisional reviewer input
+
+The user-supplied reviewer assessment dated 2026-12-03 marked all five controls **Applicable** and assessed implementation as partially verified, limited validation, or insufficient governance evidence. This is recorded in [the assessment record](review-assessment-2026-12-03.md), but the decision and sign-off columns above remain **PENDING** until an authorized owner accepts them.

@@ -1,6 +1,6 @@
 {
   "suite": "final-evidence-pilot-readiness-v1",
-  "generated_at": "2026-12-03T11:34:50-06:00",
+  "generated_at": "2026-12-03T11:46:21-06:00",
   "gates": {
     "case_studies": true,
     "demo_index": true,
@@ -8,6 +8,8 @@
     "progress_log": true,
     "blocker_log": true,
     "deployment_verification": true,
+    "reviewer_assessment": true,
+    "provisional_applicability_decisions": true,
     "production_deployment_verification": false,
     "applicability_signoff": false,
     "consent_record": false,
