@@ -103,7 +103,13 @@ jobs:
           docker run --detach --name portfolio-api-smoke --publish 18000:8000 portfolio-api:ci
           cleanup() { docker rm --force portfolio-api-smoke >/dev/null 2>&1 || true; }
           trap cleanup EXIT
-          curl --retry 20 --retry-delay 1 --retry-connrefused --fail --silent http://127.0.0.1:18000/healthz > healthz.json
+          if ! curl --retry 20 --retry-delay 1 --retry-connrefused --fail --silent http://127.0.0.1:18000/healthz > healthz.json; then
+            echo 'container logs:' >&2
+            docker logs portfolio-api-smoke >&2 || true
+            echo 'container inspect:' >&2
+            docker inspect portfolio-api-smoke >&2 || true
+            exit 1
+          fi
           finished_ms="$(date +%s%3N)"
           printf 'healthz=%s\nstartup_ms=%s\n' "$(cat healthz.json)" "$((finished_ms - started_ms))" > deployment-smoke.txt
       - name: Scan built API image
