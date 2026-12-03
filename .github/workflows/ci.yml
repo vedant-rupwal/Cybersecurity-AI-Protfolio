@@ -112,6 +112,8 @@ jobs:
           if [ "$health_status" -ne 0 ]; then
             cat container-smoke.log >&2
             cat container-smoke.inspect.json >&2
+            log_summary="$(tr '\n' ' ' < container-smoke.log | cut -c1-4000)"
+            echo "::error title=Container startup log::$log_summary"
             exit "$health_status"
           fi
           finished_ms="$(date +%s%3N)"
