@@ -24,7 +24,7 @@ def main() -> None:
     result = {
         "suite": "integrated-deployment-acceptance-v1",
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "hosted_run": "47054072624",
+        "hosted_run": "47164238122",
         "checks": checks,
         "hosted_acceptance": all(value for key, value in checks.items() if key != "local_wsl_reproduction"),
         "local_wsl_reproduction_blocked": not checks["local_wsl_reproduction"],

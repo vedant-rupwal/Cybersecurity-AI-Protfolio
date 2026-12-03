@@ -1,7 +1,7 @@
 {
   "suite": "integrated-deployment-acceptance-v1",
-  "generated_at": "2026-12-03T11:30:55-06:00",
-  "hosted_run": "47054072624",
+  "generated_at": "2026-12-03T11:38:44-06:00",
+  "hosted_run": "47164238122",
   "checks": {
     "workflow_present": true,
     "hosted_supply_chain_report": true,
