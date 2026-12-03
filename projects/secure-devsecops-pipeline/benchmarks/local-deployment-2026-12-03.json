@@ -1,0 +1,32 @@
+{
+  "suite": "local-wsl-deployment-verification-v1",
+  "verified_at": "2026-12-03T11:28:07-06:00",
+  "environment": {
+    "distribution": "Ubuntu",
+    "wsl_version": "3.0.5.0",
+    "wsl_distribution_version": 2,
+    "compose_version": "2.40.3+ds1-0ubuntu1",
+    "windows_build": "10.0.26200.9974"
+  },
+  "checks": {
+    "compose_config_valid": true,
+    "api_container_running": true,
+    "postgres_container_healthy": true,
+    "identity_container_running": true,
+    "postgres_host_port_unpublished": true,
+    "windows_api_health": {
+      "url": "http://127.0.0.1:8000/healthz",
+      "status_code": 200,
+      "body": {"status": "ok"}
+    },
+    "windows_oidc_discovery": {
+      "url": "http://127.0.0.1:8080/realms/portfolio/.well-known/openid-configuration",
+      "status_code": 200
+    }
+  },
+  "passed": true,
+  "limitations": [
+    "This is local demonstration evidence, not production deployment or production traffic evidence.",
+    "The WSL distribution must remain running for its Docker services to remain reachable."
+  ]
+}

@@ -13,7 +13,7 @@ python -m unittest discover -s tests -v
 
 The sample is intentionally blocked and exits with code 1. A real API image scan also produced a blocked result; see `benchmarks/image-scan-2026-12-02.md` and the accompanying JSON report.
 
-Run `python benchmarks/integrated_deployment.py` to assemble the hosted image/deployment acceptance record. Local WSL reproduction remains explicitly tracked as B-001.
+Run `python benchmarks/integrated_deployment.py` to assemble the hosted and local deployment acceptance record. The current local verification is recorded in `benchmarks/local-deployment-2026-12-03.md`; the WSL distribution must remain running while the local services are used.
 
 The central repository contains `.github/workflows/ci.yml`, which runs every local test suite and feeds a Trivy filesystem scan into this gate. No GitHub run has been observed yet. Actions are pinned to release commits from the maintainers: [checkout](https://github.com/actions/checkout/releases), [setup-python](https://github.com/actions/setup-python/releases), [Trivy action](https://github.com/aquasecurity/trivy-action/releases).
 
@@ -32,5 +32,5 @@ Syft generated an SPDX SBOM of the local API Python environment, and Cosign sign
 5. Verify signature, provenance, and policy at deployment.
 6. Record build duration and scan overhead.
 
-The deployment gate must consume artifacts produced by a real scanner and fail when a scanner exits unsuccessfully or its report is missing. No signature or SLSA claim is made yet.
-Run `python benchmarks/integrated_deployment.py` to assemble the hosted image/deployment acceptance record. Local WSL reproduction remains explicitly tracked as B-001.
+The deployment gate must consume artifacts produced by a real scanner and fail when a scanner exits unsuccessfully or its report is missing. Hosted provenance and SBOM attestations are recorded in the hosted evidence; production admission and production traffic remain outside this local portfolio.
+Run `python benchmarks/integrated_deployment.py` to assemble the hosted and local deployment acceptance record.

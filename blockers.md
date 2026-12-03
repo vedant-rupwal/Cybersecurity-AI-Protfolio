@@ -4,7 +4,7 @@ This file records failures, unavailable systems, and missing access that slow or
 
 ## Tracked blockers (active and resolved history)
 
-**Current active item:** B-005 only. B-001, B-002, B-003, and B-004 are resolved; their original failures remain below for audit history.
+**Current active items:** B-005 and B-006. B-001, B-002, B-003, and B-004 are resolved; their original failures remain below for audit history.
 
 ### B-001 — Ubuntu WSL VM will not start
 
@@ -69,6 +69,15 @@ This file records failures, unavailable systems, and missing access that slow or
 - **What would help:** A matching Windows installation source/ISO for the installed build, edition, and language, or a Windows Update payload that supplies the missing repair content. Do not use a mismatched ISO or manually replace system binaries.
 - **Resolution record:** Add the successful `/RestoreHealth` result and a clean follow-up `DISM /ScanHealth` result.
 
+### B-006 - WSL Docker services are not persistent after the distro exits
+
+- **Status:** Active environment limitation
+- **Logged:** 2026-12-03 11:31:09 -06:00
+- **Symptom:** When Ubuntu WSL has no retained process, `wsl -l -v` returns `Ubuntu Stopped` and Windows requests to ports 8000/8080 fail. Starting a WSL command restores the Docker services, and holding an Ubuntu process open allows the API and Keycloak checks to pass.
+- **Impact:** The local Compose stack is verified only while the Ubuntu distribution remains running; this is not production deployment persistence.
+- **What would help:** Keep an Ubuntu WSL terminal/session open for local demonstrations, or choose and validate a supported always-on runtime. Do not create a scheduled background service or expose additional ports without an explicit deployment decision.
+- **Resolution record:** Add a repeatable supported persistence configuration and a follow-up Windows health check after the initiating WSL session exits.
+
 ### B-001 update — WSL nested-virtualization detection remains broken
 
 - **Update 2026-12-03 00:52:20 -06:00:** User supplied an elevated `Win32_Processor` check showing `AMD Ryzen 7 PRO 4750U` with `VirtualizationFirmwareEnabled=True`; Windows also reports `HypervisorPresent=True`, and the WSL/Virtual Machine Platform/Hypervisor Platform features and services are enabled. The remaining `wsl -d Ubuntu -- echo WSL_OK` failure is `Failed to detect nested virtualization support: ERROR_INVALID_DATA` followed by `Wsl/Service/E_UNEXPECTED`. This rules out the usual firmware-disabled cause but does not prove that the WSL VM can start. Microsoft’s WSL tracker documents the same warning as a recent detection bug; B-001 remains active until WSL starts or a supported servicing fix is installed. No VHD unregister, deletion, or overwrite was attempted.
@@ -88,7 +97,7 @@ This file records failures, unavailable systems, and missing access that slow or
 
 ## Resolved blockers
 
-B-001, B-002, B-003, and B-004 are resolved and retained above for audit history. B-005 remains an active maintenance limitation.
+B-001, B-002, B-003, and B-004 are resolved and retained above for audit history. B-005 and B-006 remain active limitations.
 
 ## Update procedure
 

@@ -18,4 +18,4 @@ See the [pipeline README](../projects/secure-devsecops-pipeline/README.md), [hos
 
 ## Boundary
 
-Hosted evidence is for this repository and image configuration. Local image reproduction remains limited by WSL startup failure B-001.
+Hosted evidence is for this repository and image configuration. Local WSL deployment verification is now recorded in [the local deployment report](../projects/secure-devsecops-pipeline/benchmarks/local-deployment-2026-12-03.md). Neither hosted nor local evidence establishes production deployment or production outcomes.

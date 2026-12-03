@@ -1,6 +1,6 @@
 {
   "suite": "integrated-deployment-acceptance-v1",
-  "generated_at": "2026-12-03T01:12:45-06:00",
+  "generated_at": "2026-12-03T11:30:55-06:00",
   "hosted_run": "47054072624",
   "checks": {
     "workflow_present": true,
@@ -8,13 +8,12 @@
     "privacy_deployment_contract": true,
     "restore_script": true,
     "hosted_health_verification": true,
-    "local_wsl_reproduction": false
+    "local_wsl_reproduction": true
   },
   "hosted_acceptance": true,
-  "local_wsl_reproduction_blocked": true,
+  "local_wsl_reproduction_blocked": false,
   "passed": true,
   "limitations": [
-    "Local WSL reproduction is blocked by B-001; hosted CI is the accepted image/deployment evidence",
     "No production traffic or external identity provider was used"
   ]
 }

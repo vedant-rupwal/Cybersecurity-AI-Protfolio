@@ -1,0 +1,14 @@
+{
+  "record_type": "external-pilot-consent-v1",
+  "status": "PENDING_EXTERNAL_CONSENT",
+  "organization": null,
+  "participant_scope": null,
+  "approved_data_categories": [],
+  "retention_and_deletion_plan": null,
+  "incident_contact": null,
+  "consent_date": null,
+  "consent_document_reference": null,
+  "production_authorization": false,
+  "approver": null,
+  "notes": "Template only. Do not mark consent complete without written authorization from the external participant or organization."
+}
