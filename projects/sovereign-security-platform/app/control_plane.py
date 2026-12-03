@@ -57,7 +57,8 @@ class ControlPlane:
         self._lock = RLock()
         self._db_path = db_path
         self._cipher = cipher
-        self._db: sqlite3.Connection | None = None
+        self._db: Any | None = None
+        self._storage_kind = "memory"
         self._agents: dict[str, Agent] = {}
         self._jobs: dict[str, Job] = {}
         self._approvals: dict[str, Approval] = {}
@@ -67,17 +68,26 @@ class ControlPlane:
         self._source_last_seen: dict[str, datetime] = {}
         self._audit_chain_verified = True
         if db_path:
-            if db_path != ":memory:":
-                Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-            self._db = sqlite3.connect(db_path, timeout=10, check_same_thread=False)
-            self._db.execute("PRAGMA journal_mode=WAL")
-            self._db.execute("PRAGMA foreign_keys=ON")
-            self._db.execute("CREATE TABLE IF NOT EXISTS control_agents (agent_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, capabilities_json TEXT NOT NULL)")
-            self._db.execute("CREATE TABLE IF NOT EXISTS control_jobs (job_id TEXT PRIMARY KEY, job_json TEXT NOT NULL)")
-            self._db.execute("CREATE TABLE IF NOT EXISTS control_approvals (approval_id TEXT PRIMARY KEY, approval_json TEXT NOT NULL)")
-            self._db.execute("CREATE TABLE IF NOT EXISTS control_audit (event_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, event_json TEXT NOT NULL)")
-            self._db.execute("CREATE TABLE IF NOT EXISTS control_sources (source_id TEXT PRIMARY KEY, source_json TEXT NOT NULL)")
-            self._db.execute("CREATE TABLE IF NOT EXISTS control_source_offsets (source_id TEXT PRIMARY KEY, sequence INTEGER NOT NULL)")
+            if db_path.startswith(("postgresql://", "postgres://")):
+                self._storage_kind = "postgresql"
+                try:
+                    import psycopg
+                except ImportError:
+                    raise RuntimeError("PostgreSQL state requires psycopg[binary]") from None
+                self._db = psycopg.connect(db_path)
+            else:
+                self._storage_kind = "sqlite"
+                if db_path != ":memory:":
+                    Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+                self._db = sqlite3.connect(db_path, timeout=10, check_same_thread=False)
+                self._db.execute("PRAGMA journal_mode=WAL")
+                self._db.execute("PRAGMA foreign_keys=ON")
+            self._execute("CREATE TABLE IF NOT EXISTS control_agents (agent_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, capabilities_json TEXT NOT NULL)")
+            self._execute("CREATE TABLE IF NOT EXISTS control_jobs (job_id TEXT PRIMARY KEY, job_json TEXT NOT NULL)")
+            self._execute("CREATE TABLE IF NOT EXISTS control_approvals (approval_id TEXT PRIMARY KEY, approval_json TEXT NOT NULL)")
+            self._execute("CREATE TABLE IF NOT EXISTS control_audit (event_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, event_json TEXT NOT NULL)")
+            self._execute("CREATE TABLE IF NOT EXISTS control_sources (source_id TEXT PRIMARY KEY, source_json TEXT NOT NULL)")
+            self._execute("CREATE TABLE IF NOT EXISTS control_source_offsets (source_id TEXT PRIMARY KEY, sequence INTEGER NOT NULL)")
             self._db.commit()
             self._load_state()
 
@@ -95,6 +105,11 @@ class ControlPlane:
         return self._db is not None
 
     @property
+    def storage_kind(self) -> str:
+        """Return the configured persistence backend without exposing credentials."""
+        return self._storage_kind
+
+    @property
     def encryption_enabled(self) -> bool:
         """Whether sensitive job fields use the configured customer key."""
         return self._cipher is not None
@@ -103,6 +118,13 @@ class ControlPlane:
     def audit_chain_verified(self) -> bool:
         """Whether all loaded audit records have verifiable hash links."""
         return self._audit_chain_verified
+
+    def _execute(self, query: str, params: tuple[Any, ...] = ()) -> Any:
+        if self._db is None:
+            return None
+        if self._storage_kind == "postgresql":
+            query = query.replace("?", "%s")
+        return self._db.execute(query, params)
 
     @staticmethod
     def _dt(value: str) -> datetime:
@@ -202,9 +224,9 @@ class ControlPlane:
     def _load_state(self) -> None:
         if self._db is None:
             return
-        for agent_id, tenant_id, capabilities_json in self._db.execute("SELECT agent_id, tenant_id, capabilities_json FROM control_agents"):
+        for agent_id, tenant_id, capabilities_json in self._execute("SELECT agent_id, tenant_id, capabilities_json FROM control_agents"):
             self._agents[agent_id] = Agent(agent_id, tenant_id, frozenset(json.loads(capabilities_json)))
-        for (job_json,) in self._db.execute("SELECT job_json FROM control_jobs"):
+        for (job_json,) in self._execute("SELECT job_json FROM control_jobs"):
             data = json.loads(job_json)
             self._jobs[data["job_id"]] = Job(
                 job_id=data["job_id"], tenant_id=data["tenant_id"], agent_id=data["agent_id"], action=data["action"],
@@ -213,7 +235,7 @@ class ControlPlane:
                 expires_at=self._dt(data["expires_at"]), approval_id=data["approval_id"],
                 result=self._unprotect(data["tenant_id"], data, "result"), error=self._unprotect(data["tenant_id"], data, "error"),
             )
-        for (approval_json,) in self._db.execute("SELECT approval_json FROM control_approvals"):
+        for (approval_json,) in self._execute("SELECT approval_json FROM control_approvals"):
             data = json.loads(approval_json)
             self._approvals[data["approval_id"]] = Approval(
                 approval_id=data["approval_id"], job_id=data["job_id"], tenant_id=data["tenant_id"], approved_by=data["approved_by"],
@@ -221,7 +243,8 @@ class ControlPlane:
                 created_at=self._dt(data["created_at"]), expires_at=self._dt(data["expires_at"]),
                 used_at=self._dt(data["used_at"]) if data["used_at"] else None,
             )
-        for (event_json,) in self._db.execute("SELECT event_json FROM control_audit ORDER BY rowid"):
+        audit_order = "ORDER BY rowid" if self._storage_kind == "sqlite" else "ORDER BY (event_json::jsonb->>'created_at'), event_id"
+        for (event_json,) in self._execute(f"SELECT event_json FROM control_audit {audit_order}"):
             data = json.loads(event_json)
             event = AuditEvent(
                 event_id=data["event_id"], tenant_id=data["tenant_id"], event_type=data["event_type"], actor=data["actor"],
@@ -232,13 +255,13 @@ class ControlPlane:
             if event.event_type == "telemetry_ingested":
                 self._source_last_seen[event.object_id] = event.created_at
         self._verify_audit_chain()
-        for (source_json,) in self._db.execute("SELECT source_json FROM control_sources"):
+        for (source_json,) in self._execute("SELECT source_json FROM control_sources"):
             data = json.loads(source_json)
             self._sources[data["source_id"]] = SourceIdentity(
                 source_id=data["source_id"], tenant_id=data["tenant_id"], public_key=bytes.fromhex(data["public_key"]),
                 capabilities=frozenset(data["capabilities"]),
             )
-        for source_id, sequence in self._db.execute("SELECT source_id, sequence FROM control_source_offsets"):
+        for source_id, sequence in self._execute("SELECT source_id, sequence FROM control_source_offsets"):
             self._source_offsets[source_id] = sequence
 
     def _verify_audit_chain(self) -> None:
@@ -264,35 +287,36 @@ class ControlPlane:
 
     def _persist_agent(self, agent: Agent) -> None:
         if self._db is not None:
-            self._db.execute(
-                "INSERT OR REPLACE INTO control_agents(agent_id, tenant_id, capabilities_json) VALUES (?, ?, ?)",
+            self._execute(
+                "INSERT INTO control_agents(agent_id, tenant_id, capabilities_json) VALUES (?, ?, ?) "
+                "ON CONFLICT(agent_id) DO UPDATE SET tenant_id=excluded.tenant_id, capabilities_json=excluded.capabilities_json",
                 (agent.agent_id, agent.tenant_id, json.dumps(sorted(agent.capabilities))),
             )
             self._db.commit()
 
     def _persist_job(self, job: Job) -> None:
         if self._db is not None:
-            self._db.execute("INSERT OR REPLACE INTO control_jobs(job_id, job_json) VALUES (?, ?)", (job.job_id, self._job_json(job)))
+            self._execute("INSERT INTO control_jobs(job_id, job_json) VALUES (?, ?) ON CONFLICT(job_id) DO UPDATE SET job_json=excluded.job_json", (job.job_id, self._job_json(job)))
             self._db.commit()
 
     def _persist_approval(self, approval: Approval) -> None:
         if self._db is not None:
-            self._db.execute("INSERT OR REPLACE INTO control_approvals(approval_id, approval_json) VALUES (?, ?)", (approval.approval_id, self._approval_json(approval)))
+            self._execute("INSERT INTO control_approvals(approval_id, approval_json) VALUES (?, ?) ON CONFLICT(approval_id) DO UPDATE SET approval_json=excluded.approval_json", (approval.approval_id, self._approval_json(approval)))
             self._db.commit()
 
     def _persist_event(self, event: AuditEvent) -> None:
         if self._db is not None:
-            self._db.execute("INSERT OR REPLACE INTO control_audit(event_id, tenant_id, event_json) VALUES (?, ?, ?)", (event.event_id, event.tenant_id, self._event_json(event)))
+            self._execute("INSERT INTO control_audit(event_id, tenant_id, event_json) VALUES (?, ?, ?) ON CONFLICT(event_id) DO UPDATE SET tenant_id=excluded.tenant_id, event_json=excluded.event_json", (event.event_id, event.tenant_id, self._event_json(event)))
             self._db.commit()
 
     def _persist_source(self, source: SourceIdentity) -> None:
         if self._db is not None:
-            self._db.execute("INSERT OR REPLACE INTO control_sources(source_id, source_json) VALUES (?, ?)", (source.source_id, self._source_json(source)))
+            self._execute("INSERT INTO control_sources(source_id, source_json) VALUES (?, ?) ON CONFLICT(source_id) DO UPDATE SET source_json=excluded.source_json", (source.source_id, self._source_json(source)))
             self._db.commit()
 
     def _persist_source_offset(self, source_id: str, sequence: int) -> None:
         if self._db is not None:
-            self._db.execute("INSERT OR REPLACE INTO control_source_offsets(source_id, sequence) VALUES (?, ?)", (source_id, sequence))
+            self._execute("INSERT INTO control_source_offsets(source_id, sequence) VALUES (?, ?) ON CONFLICT(source_id) DO UPDATE SET sequence=excluded.sequence", (source_id, sequence))
             self._db.commit()
 
     def _event(self, actor: str, tenant_id: str, event_type: str, object_id: str, details: Mapping[str, Any] | None = None) -> None:

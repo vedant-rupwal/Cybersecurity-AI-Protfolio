@@ -7,7 +7,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /opt/sovereign-platform
 COPY requirements.txt ./
+COPY requirements-postgres.txt ./
+ARG INSTALL_POSTGRES=0
 RUN python -m pip install --no-cache-dir -r requirements.txt \
+    && if [ "$INSTALL_POSTGRES" = "1" ]; then python -m pip install --no-cache-dir -r requirements-postgres.txt; fi \
     && useradd --create-home --uid 10001 --shell /usr/sbin/nologin platform \
     && mkdir -p /var/lib/sovereign-platform \
     && chown -R platform:platform /opt/sovereign-platform /var/lib/sovereign-platform

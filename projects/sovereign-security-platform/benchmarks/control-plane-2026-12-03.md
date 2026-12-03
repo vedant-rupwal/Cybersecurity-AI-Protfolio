@@ -1,6 +1,6 @@
 # Sovereign control-plane implementation evidence
 
-**Recorded:** 2026-12-03 17:50:35 -06:00
+**Recorded:** 2026-12-03 17:57:05 -06:00
 **Repository:** `Cybersecurity-AI-Protfolio`  
 **Environment:** Windows 10 Education 25H2, build 26200; Python 3.13.7; Docker Engine 29.1.3; Docker Compose 2.40.3 when Ubuntu WSL2 was running.
 
@@ -10,7 +10,7 @@ image CI coverage), `c5642fd` (persistent-volume smoke-test fix), `23a30b4`
 chaining), `660a12b` (deterministic tamper tests), `448b24b` (local monitoring
 connector and readiness gate), and `102346f` (verified CI action commit pins).
 The current increment adds connector contracts, collector freshness status,
-sensitive-output screening,
+sensitive-output screening and optional PostgreSQL persistence,
 sandbox planning, the threat model, customer-key
 envelope encryption, tamper-evident audit chaining, a bounded local plain/gzip
 line connector, and an explicit readiness gate.
@@ -29,6 +29,7 @@ model, customer-key envelope encryption, and a hardened container definition.
 - `app/models.py`: bounded domain objects, digests, input validation.
 - `app/policy.py`: capability and role authorization rules.
 - `app/control_plane.py`: jobs, approvals, replay protection, audit, SQLite persistence, safe dry-run execution, readiness properties, and tenant-scoped source freshness.
+- `app/control_plane.py`: optional PostgreSQL connection path with portable upserts and deterministic audit ordering for multi-worker deployments.
 - `app/auth.py`: local bootstrap token verification; production OIDC remains required.
 - `app/telemetry.py`: Ed25519-signed, monotonic, digest-only telemetry envelopes.
 - `app/inference.py`: pinned local-model gateway with bounded context and fail-closed backend selection.
@@ -43,6 +44,7 @@ model, customer-key envelope encryption, and a hardened container definition.
 - `app/egress.py`: exact-host/port deny-by-default policy.
 - `app/updates.py`: Ed25519 update signature, digest, size, and validity-window verification.
 - `app/main.py`: authenticated FastAPI control-plane and collection endpoints, `/readyz` deployment checks, and `/v1/sources/status`.
+- `requirements-postgres.txt`, `Dockerfile`, `compose.yaml`: optional psycopg adapter build and configurable PostgreSQL state URI.
 - `.github/workflows/ci.yml`: verified immutable Trivy and upload-artifact commit pins after hosted action-resolution failures.
 - `Dockerfile`, `compose.yaml`, `requirements.txt`, `README.md`: local appliance packaging and operating boundary.
 - `tests/test_control_plane.py`: 16 control-plane, security-boundary, persistence, telemetry, inference, update, connector, sandbox, encryption, audit-chain, freshness, and API tests.
@@ -55,6 +57,7 @@ model, customer-key envelope encryption, and a hardened container definition.
 | 17:39 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | All platform tests pass, including local connector, deterministic tamper cases, and readiness gate | **16 passed in 3.10s** |
 | 17:48 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | All platform tests pass, including collector freshness status | **16 passed (freshness sequence/timestamp/stale=false assertions included)** |
 | 17:50 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | Model gateway rejects a credential-shaped output while preserving safe advisory output | **16 passed; `api_key=...` output was rejected with `InferenceRejected`** |
+| 17:57 | `python -m pytest -vv -p no:cacheprovider tests` plus `python -c "import yaml; ..." compose.yaml` | SQLite regression and compose build-arg syntax remain valid after optional PostgreSQL path | **16 passed in 5.36s; Compose YAML parsed successfully** |
 | 17:42 | Hosted workflow [#103](https://github.com/vedant-rupwal/Cybersecurity-AI-Protfolio/actions/runs/47229519671) for `102346f` | Tests, repository scan, and image scan complete | **All three jobs succeeded; image scan completed in 80 seconds** |
 | 17:02 | Production-mode container with `APP_ENV=production`, a 32-byte state key, a named state volume, read-only root filesystem, and dropped capabilities | Encrypted state configuration starts and remains protected | **HTTP 200 health; HTTP 401 without bearer token** |
 | 16:29 | Existing six project suite loop | Existing functionality remains green | **17 + 14 + 13 + 27 + 7 + 28 tests passed** |
@@ -90,6 +93,7 @@ used in this evidence.
 
 - **Expected:** the current executor is dry-run only. **Observed:** no customer-side remediation was performed.
 - **Expected:** SQLite/WAL is single-node persistence. **Observed:** restart recovery passed; Postgres/HA is not implemented yet.
+- **Expected:** PostgreSQL adapter is an optional code path until a customer database is available. **Observed:** portable schema/upserts and production readiness checks were added; no live PostgreSQL integration or HA failover test was performed.
 - **Expected:** bootstrap HMAC tokens are not production human identity. **Observed:** the API rejects missing tokens; Keycloak/OIDC integration is still required.
 - **Expected:** no model runtime is bundled. **Observed:** requests fail closed without a registered local backend.
 - **Expected:** the local line connector is a bounded adapter, not a complete enterprise integration. **Observed:** a gzip fixture was read from an allowlisted root, one digest-only signed envelope was verified, and a path escape was rejected; no customer source was used.

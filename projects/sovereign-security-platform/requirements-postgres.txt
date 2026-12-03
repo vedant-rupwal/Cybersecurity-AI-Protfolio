@@ -1,0 +1,4 @@
+# Optional production persistence adapter. Keep the base appliance dependency
+# set SQLite-only for offline development and install this extra in a customer
+# Postgres/HA deployment.
+psycopg[binary]>=3.2,<4

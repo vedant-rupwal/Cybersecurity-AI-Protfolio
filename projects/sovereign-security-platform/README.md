@@ -48,15 +48,17 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 `GET /healthz` is unauthenticated and only reports process health. `GET
 /readyz` is the deployment gate: it returns HTTP 503 until durable storage,
 authentication, audit-chain integrity, and (in staging/production) customer-key
-encryption are configured. All control-plane routes fail closed unless
+encryption plus a PostgreSQL backend are configured. All control-plane routes fail closed unless
 authentication is configured. The default
 bootstrap HMAC token helper is for this local slice only. Set
 `PLATFORM_AUTH_MODE=oidc` and configure the trusted issuer, JWKS, audience,
 introspection endpoint, client credentials, and tenant claim for a deployed
 customer; production/staging mode requires HTTPS endpoints and
 `PLATFORM_STATE_KEY_B64`. The development fixture may omit the state key, but
-staging and production fail closed without one. Production should replace the
-local derived-key adapter with a customer KMS/HSM implementation.
+staging and production fail closed without one. Set `PLATFORM_STATE_DB` to a
+customer-owned `postgresql://...` URI and install `requirements-postgres.txt`
+for the multi-worker persistence adapter. Production should replace the local
+derived-key adapter with a customer KMS/HSM implementation.
 
 Run tests with:
 
@@ -146,8 +148,9 @@ The comparison baseline was checked against the vendors' current documentation:
    model evaluation, and offline model updates.
 4. **Sandboxed execution:** isolated tools, typed inputs/outputs, dry-run,
    rollback, and connector-specific stop conditions.
-5. **Resilience and operations:** Postgres/HA adapter, backup/restore, key
-   management, retention/deletion, metrics, tracing, and air-gapped installer.
+5. **Resilience and operations:** Postgres/HA deployment validation,
+   backup/restore, key management, retention/deletion, metrics, tracing, and
+   air-gapped installer.
 6. **Authorized pilot:** independent review, customer-specific consent,
    production deployment verification, and measured outcomes.
 

@@ -336,6 +336,9 @@ def test_api_fails_closed_without_auth_and_supports_approved_dry_run(monkeypatch
     secret = "p" * 32
     monkeypatch.setenv("PLATFORM_AUTH_SECRET", secret)
     assert client.get("/readyz").status_code == 200
+    monkeypatch.setenv("APP_ENV", "production")
+    assert client.get("/readyz").status_code == 503
+    monkeypatch.setenv("APP_ENV", "development")
     operator_token = mint_bootstrap_token(subject="operator-1", tenant_id="demo", roles={"operator"}, secret=secret)
     approver_token = mint_bootstrap_token(subject="approver-1", tenant_id="demo", roles={"approver"}, secret=secret)
     remediator_token = mint_bootstrap_token(subject="remediator-1", tenant_id="demo", roles={"remediator"}, secret=secret)

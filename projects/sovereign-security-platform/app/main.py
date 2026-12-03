@@ -138,6 +138,8 @@ def readiness() -> dict[str, Any]:
         identity_ready = len(os.getenv("PLATFORM_AUTH_SECRET", "").encode("utf-8")) >= 32
     checks = {
         "persistent_storage": control_plane.has_persistent_storage,
+        "storage_backend": control_plane.storage_kind,
+        "ha_storage": control_plane.storage_kind == "postgresql",
         "customer_key_encryption": control_plane.encryption_enabled,
         "audit_chain": control_plane.audit_chain_verified,
         "authentication": identity_ready,
@@ -145,7 +147,7 @@ def readiness() -> dict[str, Any]:
     }
     required = ["persistent_storage", "audit_chain", "authentication"]
     if environment in {"staging", "production"}:
-        required.append("customer_key_encryption")
+        required.extend(("customer_key_encryption", "ha_storage"))
     ready = checks["auth_mode"] != "invalid" and all(checks[name] for name in required)
     payload = {"status": "ready" if ready else "not_ready", "environment": environment, "checks": checks}
     if not ready:
