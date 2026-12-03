@@ -18,3 +18,5 @@ The local rule is a demonstration. Before deployment it needs tuning against ben
 The four synthetic benchmark scenarios test a rapid burst, distributed failures, mixed actors, and a later second burst. Their results are local scenario coverage only; they do not estimate field detection or false-positive rates.
 
 `src/correlate.py` joins identity, privilege, AI, and database signals by actor and time window. `src/playbook.py` requires exact incident-scoped approval before changing state. See [the correlation report](benchmarks/correlation-response-2026-12-02.md).
+
+Run `python benchmarks/validate_detection.py` for a 20-case controlled study of recall and false-positive rate. See [the validation report](benchmarks/false-positive-study-2026-12-02.md).

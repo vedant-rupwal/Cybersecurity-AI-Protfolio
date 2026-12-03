@@ -35,6 +35,7 @@ This file records failures, unavailable systems, and missing access that slow or
 - **Resolution record:** Add the workflow run URL, commit SHA, job result, and artifact names when available.
 - **Update 2026-12-02 23:09:08 -06:00:** Hosted run `47040340788` completed. The six-project `tests` job passed. `vulnerability-scan` failed at its committed-history scan, and `image-scan` failed at release policy. The remote and hosted runner are now reachable; the failed gates remain tracked under B-002 and the next CI fix.
 - **Update 2026-12-02 23:17:43 -06:00:** Governance artifacts were pushed in commit `e0ccf7e`. Hosted CI remains accessible; the previous failed security gates are still open.
+- **Update 2026-12-02 23:28:57 -06:00:** Hosted run `47042322048` completed. `tests` passed, committed-history secret scanning passed, and the image built/scanned successfully. The vulnerability job's exit 2 was traced to the local policy parser rejecting Trivy's valid empty/`null` vulnerability lists; the parser now accepts those forms with regression coverage. The image release policy still blocks HIGH findings and remains active under B-002.
 
 ### B-004 — Windows host cannot reach WSL-bound localhost services
 

@@ -15,6 +15,13 @@ class PolicyTests(unittest.TestCase):
         report = {"SchemaVersion": 2, "Results": [{"Vulnerabilities": [{"VulnerabilityID": "TEST-2", "Severity": "LOW"}]}]}
         self.assertEqual(blocked_findings(report), [])
 
+    def test_allows_clean_trivy_report(self):
+        self.assertEqual(blocked_findings({"SchemaVersion": 2, "Results": []}), [])
+        self.assertEqual(
+            blocked_findings({"SchemaVersion": 2, "Results": [{"Target": "requirements.txt", "Vulnerabilities": None}]}),
+            [],
+        )
+
     def test_missing_results_is_error(self):
         with self.assertRaises(ValueError):
             blocked_findings({"SchemaVersion": 2})

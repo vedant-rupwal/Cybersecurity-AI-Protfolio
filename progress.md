@@ -53,8 +53,8 @@ After each material action, record `YYYY-MM-DD HH:mm:ss zzz`, the week number, t
 | 14 | Model routing | Open | Quality/cost/latency comparison and routing policy |
 | 15 | Expanded AI security | Open | Larger attack suite and reproducible model comparisons |
 | 16 | Runtime controls | Open | Gateway policy, tool restrictions, logging and bypass tests |
-| 17 | SOC correlation | Open | Multi-source incident graph and tested rules |
-| 18 | SOC validation | Open | False-positive study, containment safety and runbooks |
+| 17 | SOC correlation | In progress | Multi-source incident graph and tested rules; local correlation exists |
+| 18 | SOC validation | In progress | Controlled false-positive study exists; representative telemetry and runbook review remain |
 | 19 | Quantitative governance | Open | Sensitivity analysis, risk distributions, control evidence |
 | 20 | Budget optimization | Open | Validated costs, dependencies and constrained decisions |
 | 21 | Compliance monitoring | In progress | Human applicability review and control-owner signoff; local evidence checker exists |
@@ -71,6 +71,9 @@ After each material action, record `YYYY-MM-DD HH:mm:ss zzz`, the week number, t
 - Enterprise AI scale/routing: 15 project tests pass. A 1,000-query authorized lexical benchmark over six synthetic documents measured mean 0.0296 ms, p95 0.0387 ms, and 33,743.43 queries/s on this Windows run. These are local prototype measurements, not capacity claims. See `projects/privacy-first-enterprise-ai/benchmarks/scale-routing-2026-12-02.md`.
 - AI security benchmark: 10 synthetic retrieval-boundary cases compared an insecure baseline (4/10 passed, 6 cases with forbidden returns) with the hardened retriever (10/10 passed, zero forbidden returns). This does not yet cover generated output, tool execution, or a deployed model. See `projects/llm-security-evaluation/benchmarks/security-benchmark-2026-12-02.md`.
 - SOC correlation: existing detector plus multi-source correlation and approval-gated containment tests pass locally. Identity/privilege and AI/database signals correlate only for the same actor inside a 15-minute window; wrong or missing approvals do not change state. See `projects/automated-security-operations/benchmarks/correlation-response-2026-12-02.md`.
+- SOC validation: a controlled 20-case synthetic study now measures detector recall and false-positive rate across 10 benign and 10 attack scenarios. See `projects/automated-security-operations/benchmarks/false-positive-study-2026-12-02.md`.
+- 2026-12-02 23:28:57 -06:00 — Re-ran `benchmarks/validate_detection.py`: 20 cases, TP=10, FP=0, FN=0, TN=10, recall=1.0, FPR=0.0. This is controlled synthetic evidence only.
+- 2026-12-02 23:28:57 -06:00 — Polled hosted run `47042322048`: `tests` passed; Gitleaks, Semgrep, dependency audit, and repository scan steps passed; the vulnerability job exited 2 because the policy parser rejected Trivy's valid clean-report shape; image build/scan completed but the release policy correctly blocked HIGH findings. Parser fix and regression tests are now prepared locally.
 - Governance sensitivity: the illustrative risk model now has a deterministic 2×2 probability/loss sensitivity grid with monotonicity and repeatability tests. The assumptions remain synthetic and uncalibrated. See `projects/enterprise-ai-governance/benchmarks/sensitivity-2026-12-02.md`.
 - Governance delivery: a five-control evidence crosswalk, executive review brief, and consented-pilot protocol are now versioned. The crosswalk reports evidence presence only and explicitly avoids certification claims; no external pilot has occurred.
 - AI security retrieval benchmark: 4 of 4 synthetic cases passing; 1 harness test passing.
