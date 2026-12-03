@@ -1,0 +1,43 @@
+{
+  "suite": "representative-incident-graph-v1",
+  "generated_at": "2026-12-03T01:07:30-06:00",
+  "ingestion": {
+    "accepted": 7,
+    "rejected": 0,
+    "total_accepted": 7,
+    "total_rejected": 0
+  },
+  "incident_count": 1,
+  "incidents": [
+    {
+      "incident_id": "GRAPH-api-1",
+      "actor": "alice",
+      "node_ids": [
+        "api-1",
+        "db-1",
+        "identity-1",
+        "identity-2",
+        "model-1"
+      ],
+      "edge_count": 10,
+      "signal_types": [
+        "ai_request",
+        "api_request",
+        "db_access",
+        "login_failed",
+        "privilege_changed"
+      ],
+      "sources": [
+        "api",
+        "database",
+        "identity",
+        "model"
+      ],
+      "status": "open"
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "representative synthetic telemetry; no SIEM graph store, clock skew, or production rule volume"
+  ]
+}

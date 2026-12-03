@@ -22,3 +22,5 @@ The four synthetic benchmark scenarios test a rapid burst, distributed failures,
 Run `python benchmarks/validate_detection.py` for a 20-case controlled study of recall and false-positive rate. See [the validation report](benchmarks/false-positive-study-2026-12-02.md).
 
 Run `python benchmarks/telemetry_ingestion.py` for four-source normalization/replay evidence and `python benchmarks/response_timing.py` for the approval-gated timing runbook. The generated reports explicitly distinguish synthetic local evidence from live SIEM and production response validation.
+
+Run `python benchmarks/incident_graph.py` for representative multi-source graph evidence and `python benchmarks/runbook_review.py` for the five-phase operational review. Proposed owners still require real SOC signoff.

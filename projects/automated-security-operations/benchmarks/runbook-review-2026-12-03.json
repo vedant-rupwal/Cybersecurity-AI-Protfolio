@@ -1,0 +1,40 @@
+{
+  "suite": "soc-runbook-review-v1",
+  "generated_at": "2026-12-03T01:07:31-06:00",
+  "steps": [
+    {
+      "step": "detect",
+      "owner": "Security Operations",
+      "evidence": "benchmarks/false-positive-study-2026-12-02.md",
+      "evidence_present": true
+    },
+    {
+      "step": "triage",
+      "owner": "Security Operations",
+      "evidence": "benchmarks/incident-graph-2026-12-03.md",
+      "evidence_present": true
+    },
+    {
+      "step": "approve",
+      "owner": "Incident Commander",
+      "evidence": "benchmarks/correlation-response-2026-12-02.md",
+      "evidence_present": true
+    },
+    {
+      "step": "contain",
+      "owner": "Incident Commander",
+      "evidence": "benchmarks/response-timing-2026-12-03.md",
+      "evidence_present": true
+    },
+    {
+      "step": "review",
+      "owner": "Risk Owner",
+      "evidence": "../enterprise-ai-governance/benchmarks/risk-review-2026-12-03.md",
+      "evidence_present": true
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "runbook ownership is proposed and requires operational signoff; no live responder exercised it"
+  ]
+}
