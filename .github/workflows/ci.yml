@@ -109,6 +109,8 @@ jobs:
           set -e
           docker logs portfolio-api-smoke > container-smoke.log 2>&1 || true
           docker inspect portfolio-api-smoke > container-smoke.inspect.json 2>&1 || true
+          state_summary="$(docker inspect --format '{{.State.Status}} exit={{.State.ExitCode}} error={{.State.Error}}' portfolio-api-smoke 2>/dev/null || true)"
+          echo "::error title=Container state::$state_summary"
           if [ "$health_status" -ne 0 ]; then
             cat container-smoke.log >&2
             cat container-smoke.inspect.json >&2
