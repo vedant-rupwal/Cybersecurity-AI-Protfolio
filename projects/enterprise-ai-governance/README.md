@@ -26,4 +26,6 @@ Run `python benchmarks/quantitative_review.py` for seeded loss-distribution sens
 
 Run `python benchmarks/compliance_review.py` and `python benchmarks/executive_review_check.py` to validate the owned crosswalk and decision-brief readiness. They produce evidence inventories, not certifications or approvals.
 
+Run `python benchmarks/final_evidence.py` to check the publication and consented-pilot gates. A missing consent record intentionally keeps `pilot_ready` false.
+
 `src/economics.py` calculates six separate illustrative business cases from the pasted plan. The productivity cases value recovered time, not guaranteed cash savings. The AI security case uses hypothetical incident probabilities. The governance case uses invented control costs and efficacy. These cases overlap and **must not be summed** into a platform-wide benefit.

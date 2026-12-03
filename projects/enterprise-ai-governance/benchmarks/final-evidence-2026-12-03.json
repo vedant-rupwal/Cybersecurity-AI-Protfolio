@@ -1,0 +1,19 @@
+{
+  "suite": "final-evidence-pilot-readiness-v1",
+  "generated_at": "2026-12-03T01:12:50-06:00",
+  "gates": {
+    "case_studies": true,
+    "demo_index": true,
+    "pilot_protocol": true,
+    "progress_log": true,
+    "blocker_log": true,
+    "consent_record": false,
+    "pilot_outcomes": false
+  },
+  "publication_ready": true,
+  "pilot_ready": false,
+  "passed": true,
+  "limitations": [
+    "No participant consent, production authorization, or pilot outcome exists; pilot_ready intentionally remains false"
+  ]
+}

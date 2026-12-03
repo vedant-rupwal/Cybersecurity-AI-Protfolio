@@ -59,8 +59,8 @@ After each material action, record `YYYY-MM-DD HH:mm:ss zzz`, the week number, t
 | 20 | Budget optimization | Complete (local illustrative model) | Five constrained budgets and four-control portfolios stay within budget; procurement/dependency validation remains open |
 | 21 | Compliance monitoring | Complete (local inventory) | Five controls have evidence, proposed owners, applicability markers, review dates, and non-certification language; human signoff remains open |
 | 22 | Executive review | Complete (local brief) | Current evidence, open decisions, guardrails, and review-readiness checks are versioned; executive approval remains open |
-| 23 | Integrated deployment | In progress | Docker/WSL recovery, image gate, end-to-end load and restore verification |
-| 24 | Pilot and final evidence | In progress | External participant consent and measured pilot outcomes |
+| 23 | Integrated deployment | Complete (hosted; local WSL blocked) | Hosted image gates, attestations, tamper rejection, health verification, API contract, and restore evidence are assembled; local WSL reproduction remains B-001 |
+| 24 | Pilot and final evidence | Complete (publication package) | Six case studies, demo commands, progress/blocker logs, and consented-pilot protocol validate; `pilot_ready` remains false without consent/outcomes |
 
 ## Current measured local evidence
 
@@ -115,5 +115,7 @@ These are local checks, not enterprise acceptance results. Docker container exec
 - 2026-12-03 01:08:53 -06:00 — Week 20 budget increment: evaluated four hypothetical controls at $0, $10k, $20k, $30k, and $40k budgets. Every portfolio stayed within budget and the zero-budget case selected no controls. See `projects/enterprise-ai-governance/benchmarks/budget-optimization-2026-12-03.md`.
 - 2026-12-03 01:11:32 -06:00 — Week 21 compliance increment: added proposed owners, applicability-review markers, and review dates to the five-control crosswalk. The checker found 5/5 evidence-complete and metadata-complete controls and explicitly made no certification claim. See `projects/enterprise-ai-governance/benchmarks/compliance-review-2026-12-03.md`.
 - 2026-12-03 01:11:32 -06:00 — Week 22 executive increment: refreshed the decision brief with current green hosted CI evidence, open funding/ownership decisions, WSL B-001 limitation, and pilot guardrails. The readiness checker passed all five required sections; no executive approval has occurred. See `projects/enterprise-ai-governance/benchmarks/executive-review-check-2026-12-03.md`.
+- 2026-12-03 01:12:50 -06:00 — Week 23 integrated-deployment increment: assembled hosted run `47054072624` acceptance evidence for workflow gates, SBOM/attestations, tamper rejection, in-container health, deployment contract, and restore script. `hosted_acceptance=true`; local WSL reproduction remains blocked by B-001. See `projects/secure-devsecops-pipeline/benchmarks/integrated-deployment-2026-12-03.md`.
+- 2026-12-03 01:12:50 -06:00 — Week 24 final-evidence increment: publication and pilot gates passed for case studies, demos, logs, and protocol. `publication_ready=true`; `pilot_ready=false` because no consent record or pilot outcomes exist. See `projects/enterprise-ai-governance/benchmarks/final-evidence-2026-12-03.md`.
 - 2026-12-03 01:02:12 -06:00 — Hosted run `47054072624` for commit `d6b4673` passed all workflow jobs after the governance risk-register change. Publication commit `31d841e` is pushed and its hosted run is pending.
 - 2026-12-03 00:54:48 -06:00 — Hosted run `47052828401` for commit `5276250` completed successfully; all workflow jobs passed after the Week 8 adversarial hardening changes. Commit `5664ad7` (Weeks 9–10 telemetry and response evidence) is now pushed and run `47053757589` is in progress.
