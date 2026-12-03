@@ -8,3 +8,7 @@ __pycache__/
 *.log
 coverage.xml
 .coverage
+projects/secure-devsecops-pipeline/benchmarks/api-image-scan-temp.tar
+projects/secure-devsecops-pipeline/benchmarks/trivy-cache/
+.tools/
+.vscode/

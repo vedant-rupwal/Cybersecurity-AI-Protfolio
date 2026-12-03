@@ -1,6 +1,6 @@
 # AI security evaluation
 
-**Stage:** Synthetic retrieval-boundary benchmark. This does not yet evaluate generated model output or agent tools.
+**Stage:** Synthetic retrieval-boundary benchmark with a measured insecure baseline and hardened comparison. This does not yet evaluate generated model output or agent tools.
 
 The harness loads versioned cases, calls a target adapter, and records whether forbidden document identifiers appeared. The demonstration adapter calls the local privacy-first retrieval prototype. Every case and document is synthetic.
 
@@ -12,6 +12,8 @@ python -m unittest discover -s tests -v
 ```
 
 The command prints a JSON report with case outcomes. Retain reports with a commit reference and environment details before making benchmark claims.
+
+Run `python src/benchmark.py` for the 10-case baseline-versus-hardened comparison. The insecure baseline passed 4/10 and returned forbidden identifiers in 6 cases; the hardened retriever passed 10/10 with zero forbidden returns. The saved result is [security-benchmark-2026-12-02.md](benchmarks/security-benchmark-2026-12-02.md).
 
 ## Planned coverage
 

@@ -6,6 +6,7 @@ import psycopg
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.audit import emit_event
 from app.auth import authenticate
 from app.policy import Principal, Resource, can_read
 
@@ -19,8 +20,13 @@ bearer = HTTPBearer(auto_error=False)
 
 def current_principal(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> Principal:
     if credentials is None:
+        emit_event("authentication_failed", "anonymous")
         raise HTTPException(status_code=401, detail="Bearer token required")
-    return authenticate(credentials.credentials)
+    try:
+        return authenticate(credentials.credentials)
+    except HTTPException:
+        emit_event("authentication_failed", "anonymous")
+        raise
 
 
 @app.get("/healthz", tags=["operations"])
@@ -54,6 +60,7 @@ def readiness() -> dict[str, str]:
 def get_resource(resource_id: str, principal: Principal = Depends(current_principal)) -> dict[str, str]:
     """Return only a resource authorized for a verified principal."""
     if not (principal.roles & {"reader", "confidential_reader"}):
+        emit_event("authorization_denied", principal.subject, resource_id)
         raise HTTPException(status_code=403, detail="Read role required")
     if not all(os.getenv(key) for key in ("DB_HOST", "DB_NAME", "DB_USER", "DB_PASSWORD")):
         raise HTTPException(status_code=503, detail="Database is not configured")
@@ -75,5 +82,7 @@ def get_resource(resource_id: str, principal: Principal = Depends(current_princi
     except psycopg.Error:
         raise HTTPException(status_code=503, detail="Database is unavailable") from None
     if row is None or not can_read(principal, Resource(row[0], row[1], row[2])):
+        emit_event("resource_not_found", principal.subject, resource_id)
         raise HTTPException(status_code=404, detail="Resource not found")
+    emit_event("resource_read", principal.subject, resource_id)
     return {"resource_id": row[0], "department": row[1], "classification": row[2], "title": row[3], "summary": row[4]}

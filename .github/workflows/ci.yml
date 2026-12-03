@@ -20,6 +20,7 @@ jobs:
       - name: Install API test dependencies
         run: |
           python -m pip install -r projects/zero-trust-cloud-architecture/requirements.txt
+          python -m pip install -r projects/privacy-first-enterprise-ai/requirements.txt
           python -m pip install pytest httpx
       - name: Zero Trust tests
         working-directory: projects/zero-trust-cloud-architecture
@@ -46,6 +47,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Scan committed history for secrets
+        run: >-
+          docker run --rm -v "$PWD:/repo:ro"
+          ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --no-banner
+      - name: Scan Python source for security patterns
+        run: >-
+          docker run --rm -v "$PWD:/repo:ro"
+          semgrep/semgrep@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062
+          semgrep scan --config p/security-audit --error --quiet
+          --include '*.py' --exclude '**/.venv/**' /repo/projects
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.13'
+      - name: Audit Python dependencies
+        run: |
+          python -m pip install pip-audit==2.10.1
+          python -m pip_audit --strict -r projects/zero-trust-cloud-architecture/requirements.txt
       - name: Scan repository dependencies
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
@@ -56,3 +76,25 @@ jobs:
           exit-code: '0'
       - name: Apply release policy to scan report
         run: python projects/secure-devsecops-pipeline/src/evaluate_findings.py trivy-report.json
+
+  image-scan:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build Zero Trust API image
+        run: docker build --pull --tag portfolio-api:ci projects/zero-trust-cloud-architecture
+      - name: Scan built API image
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: portfolio-api:ci
+          version: v0.73.0
+          format: json
+          output: trivy-image-report.json
+          severity: HIGH,CRITICAL
+          exit-code: '0'
+      - name: Apply release policy to built image
+        run: python projects/secure-devsecops-pipeline/src/evaluate_findings.py trivy-image-report.json

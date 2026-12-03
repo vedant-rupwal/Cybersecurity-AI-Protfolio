@@ -1,5 +1,7 @@
 # Secure Enterprise AI Engineering Portfolio
 
+Repository: `Cybersecurity-AI-Protfolio`
+
 An implementation portfolio for six connected projects. The eventual product concept is a secure enterprise AI platform; each project will also stand on its own. This repository is the local planning and integration home. The targets below are goals, not measured results.
 
 ## Projects
@@ -17,7 +19,7 @@ The enterprise AI project is the proposed commercial flagship. The sequence abov
 
 ## Status
 
-**Early local prototypes exist across all six tracks.** Week 1 is still open because Docker execution and database verification are pending. Identity, protected API access, live scanning, local model inference, deployment, and security outcomes still require implementation and verification. No production readiness or performance claims are made.
+**Early local prototypes exist across all six tracks.** Weeks 1–2 are complete as local milestones using Docker Engine in Ubuntu WSL2. The Zero Trust stack passes live Keycloak access, logout, privilege-change, and signing-key rotation checks, with migrations and backup/restore verified. Live CI scanning, local model inference, broader deployment, and later security outcomes remain open. No production readiness or enterprise performance claims are made.
 
 See [roadmap.md](roadmap.md) for milestones and [progress.md](progress.md) for the 24-week evidence tracker.
 
@@ -30,4 +32,4 @@ See [roadmap.md](roadmap.md) for milestones and [progress.md](progress.md) for t
 
 ## Local start
 
-See the [Zero Trust project instructions](projects/zero-trust-cloud-architecture/README.md). The initial API can run with Python alone after installing its dependencies; the database deployment needs Docker.
+See the [Zero Trust project instructions](projects/zero-trust-cloud-architecture/README.md). The initial API can run with Python alone; the local container stack runs with Docker Engine and Compose in Ubuntu WSL2.

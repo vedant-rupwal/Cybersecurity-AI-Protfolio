@@ -16,4 +16,6 @@ python -m unittest discover -s tests -v
 
 The example assumes a 10% annual significant-incident probability, a triangular incident loss from $100,000 to $900,000 with a $350,000 mode, and independent relative probability reductions for candidate controls. These values are invented. Actual use requires calibrated incident data, control-cost quotes, dependency analysis, confidence intervals, sensitivity analysis, and a documented risk owner. Compliance mapping will use cited framework versions and evidence records rather than inferred compliance claims.
 
+`src/sensitivity.py` evaluates the control choice across a reproducible 2×2 probability/loss grid. The local check confirms that expected loss responds monotonically to higher assumptions and that repeated runs are identical. See [the sensitivity report](benchmarks/sensitivity-2026-12-02.md).
+
 `src/economics.py` calculates six separate illustrative business cases from the pasted plan. The productivity cases value recovered time, not guaranteed cash savings. The AI security case uses hypothetical incident probabilities. The governance case uses invented control costs and efficacy. These cases overlap and **must not be summed** into a platform-wide benefit.

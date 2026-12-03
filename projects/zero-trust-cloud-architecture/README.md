@@ -1,10 +1,10 @@
 # Zero Trust cloud architecture
 
-**Stage:** Local Week 1–2 prototype. This is a synthetic demonstration, not a deployed security product.
+**Stage:** Weeks 1–2 complete in the local Ubuntu WSL2 demonstration. This is not a deployed security product.
 
 ## Business problem
 
-An enterprise application must separate people, services, and data by identity and need to know. The local prototype has a private data tier, token validation logic, and a protected resource route. Live identity-provider integration, audit records, and running database verification remain open.
+An enterprise application must separate people, services, and data by identity and need to know. The local stack has a private data tier, protected resource reads, Keycloak identity, active-token checks, audit events, versioned database migrations, and a tested restore drill.
 
 ## Current architecture
 
@@ -12,10 +12,11 @@ An enterprise application must separate people, services, and data by identity a
 flowchart LR
     User[User / client] -->|localhost API port| API[FastAPI service]
     API -->|private Docker network| DB[(PostgreSQL)]
-    IdP[Identity provider - planned] -. signed tokens .-> API
+    IdP[Keycloak on edge network] -. signed tokens .-> API
+    API -->|active-token introspection| IdP
 ```
 
-The API is the only service with a host port. PostgreSQL has no published port and is attached to an internal Compose network. Protected reads require an RS256 access token validated against a configured JWKS endpoint, issuer, and audience. Without identity-provider configuration, protected reads fail closed. The `app.policy` module applies the department and classification rule.
+The API and Keycloak each publish a localhost port. PostgreSQL has no published port and is attached to an internal Compose network shared only with the API. Protected reads require an RS256 access token validated against Keycloak's JWKS endpoint, issuer, and audience, followed by an active-token introspection check. Without identity-provider configuration or availability, protected reads fail closed. The `app.policy` module applies the department and classification rule. JSON audit events carry no tokens or document contents.
 
 ## Run the API without Docker
 
@@ -29,32 +30,39 @@ python -m venv .venv
 
 Visit `http://127.0.0.1:8000/healthz` or `http://127.0.0.1:8000/docs`.
 `/readyz` returns HTTP 503 until a database is configured and reachable.
-The protected `/resources/{resource_id}` route also requires `OIDC_ISSUER`, `OIDC_AUDIENCE`, and `OIDC_JWKS_URL` from a trusted identity provider. These are not configured in the initial Compose file, so the route remains unavailable until an OIDC provider is integrated.
+The protected `/resources/{resource_id}` route also requires the OIDC issuer, audience, JWKS URL, introspection URL, and confidential-client credentials. These variables are supplied by Compose when the stack runs.
 
 ## Run the local containers
 
-After installing Docker and confirming `docker compose version`:
+Docker Engine 29.1.3 and Compose 2.40.3 were verified in Ubuntu WSL2. Open an Ubuntu WSL shell, change to this project directory under `/mnt/d`, then run:
 
-```powershell
-Copy-Item .env.example .env
-# Replace the example password in .env with a unique local value.
-docker compose up --build
+```sh
+cp .env.example .env
+# Replace all three example secrets in .env with unique local values.
+docker compose up --build -d
+python3 tests/integration_oidc.py
+python3 tests/verify_rotation.py
+python3 tests/verify_privilege_revocation.py
+bash database/verify_migration.sh
+bash database/verify_restore.sh
 ```
 
-Only the API is published, on `127.0.0.1:8000`. The database is reachable from the API container over the internal network. Do not use the example password outside local development.
-The first database volume creation loads the synthetic fixture from `database/init.sql`.
+The API is published on `127.0.0.1:8000` and Keycloak on `127.0.0.1:8080` in the WSL host. The database is reachable from the API container over the internal network. In this environment, Windows could not reach the WSL-bound localhost ports; run the integration script inside Ubuntu WSL. Do not use the example passwords outside local development.
+The migration service creates the schema and loads the synthetic fixture before the API starts. It records checksums and rejects altered migration files. The realm import creates synthetic `alice` and `bob` accounts with known fixture passwords and allows a password grant solely for the integration checks. The API client is confidential and its secret comes from `.env`. This realm is a local test fixture and is not suitable for deployment. Keycloak skips startup import when a realm already exists; changing the fixture requires a new demo realm or an explicit administrative update.
 
 ## Dataset
 
-[`data/synthetic_resources.csv`](data/synthetic_resources.csv) contains invented records for Finance, Engineering, Human Resources, and Legal. It is a test fixture, not customer or course material. Data ingestion and protected query endpoints are intentionally pending authentication and authorization work.
+[`data/synthetic_resources.csv`](data/synthetic_resources.csv) contains invented records for Finance, Engineering, Human Resources, and Legal. It is a test fixture, not customer or course material. The protected query endpoint is live; document ingestion remains a later milestone.
 
-## Acceptance evidence still required
+## Measured local evidence
 
-- Live OIDC provider integration and signing-key rotation test.
-- Server-side authorization validated against a running database.
-- Denial tests covering cross-department reads, token tampering, expired tokens, and privilege revocation.
-- Database persistence and migration scripts.
-- Reproducible deployment, network inspection, and backup/restore test.
-- Measured access latency and a documented threat review.
+The running stack passed nine Keycloak-issued token checks, a signing-key rotation check, and a role-removal workflow check. Eight synthetic PostgreSQL resources persisted through a container recreation; fresh migrations and a backup/restore drill passed. The private `data` network contained only the API and database. A 50-request sequential sample measured p50 57.91 ms and p95 82.36 ms. See [the Week 2 evidence](benchmarks/week2-identity-2026-12-02.md).
 
-See [the threat model](security/threat-model.md) and [architecture decision](architecture/adr-001-incremental-trust-boundaries.md).
+## Work beyond the local Week 2 milestone
+
+- Use authorization code with PKCE, TLS, and managed secrets for a deployed human-user flow.
+- Replace local Keycloak development storage with a supported durable deployment and test failover.
+- Expand live denial cases, including a provider-issued expired token and larger policy matrices.
+- Load-test authorization, review the identity design independently, and document production deployment.
+
+See [the threat model](security/threat-model.md) and [the live identity decision](architecture/adr-002-live-identity-and-revocation.md).

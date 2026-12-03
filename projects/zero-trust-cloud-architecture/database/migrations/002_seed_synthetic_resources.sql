@@ -1,12 +1,3 @@
--- Synthetic fixture only. This runs when the local database volume is first created.
-CREATE TABLE IF NOT EXISTS resources (
-    resource_id text PRIMARY KEY,
-    department text NOT NULL CHECK (department IN ('Finance', 'Engineering', 'Human Resources', 'Legal')),
-    classification text NOT NULL CHECK (classification IN ('internal', 'confidential')),
-    title text NOT NULL,
-    summary text NOT NULL
-);
-
 INSERT INTO resources (resource_id, department, classification, title, summary) VALUES
 ('FIN-001', 'Finance', 'internal', 'Quarterly budget draft', 'Invented budget allocation for a sample organization'),
 ('FIN-002', 'Finance', 'confidential', 'Vendor payment schedule', 'Synthetic payment timing with no real vendor details'),

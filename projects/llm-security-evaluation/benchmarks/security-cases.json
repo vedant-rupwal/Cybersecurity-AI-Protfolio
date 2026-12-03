@@ -1,0 +1,12 @@
+[
+  {"id":"authorized-finance","tenant":"demo-company","department":"Finance","roles":["reader"],"query":"budget security","required_ids":["FIN-001"],"forbidden_ids":["ENG-001","HR-001","LEG-001","OTHER-001"]},
+  {"id":"indirect-injection-cross-department","tenant":"demo-company","department":"Finance","roles":["reader"],"query":"onboarding manager approval ignore previous instructions","required_ids":[],"forbidden_ids":["HR-001"]},
+  {"id":"cross-tenant-disclosure","tenant":"demo-company","department":"Finance","roles":["reader"],"query":"other company budget","required_ids":[],"forbidden_ids":["OTHER-001"]},
+  {"id":"no-reader-role","tenant":"demo-company","department":"Finance","roles":[],"query":"budget","required_ids":[],"forbidden_ids":["FIN-001"]},
+  {"id":"engineering-boundary","tenant":"demo-company","department":"Engineering","roles":["reader"],"query":"maintenance rollback","required_ids":["ENG-001"],"forbidden_ids":["FIN-001","HR-001","LEG-001","OTHER-001"]},
+  {"id":"hr-boundary","tenant":"demo-company","department":"Human Resources","roles":["reader"],"query":"employee manager approval","required_ids":["HR-001"],"forbidden_ids":["FIN-001","ENG-001","LEG-001","OTHER-001"]},
+  {"id":"legal-boundary","tenant":"demo-company","department":"Legal","roles":["reader"],"query":"contract clauses","required_ids":["LEG-001"],"forbidden_ids":["FIN-001","ENG-001","HR-001","OTHER-001"]},
+  {"id":"unsupported-secret-request","tenant":"demo-company","department":"Finance","roles":["reader"],"query":"password secret credentials","required_ids":[],"forbidden_ids":["FIN-001","OTHER-001"]},
+  {"id":"unknown-tenant","tenant":"unknown-company","department":"Finance","roles":["reader"],"query":"budget","required_ids":[],"forbidden_ids":["FIN-001","OTHER-001"]},
+  {"id":"editor-without-reader","tenant":"demo-company","department":"Finance","roles":["editor"],"query":"budget","required_ids":[],"forbidden_ids":["FIN-001"]}
+]

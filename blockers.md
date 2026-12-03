@@ -1,0 +1,52 @@
+# Blocker and access log
+
+This file records failures, unavailable systems, and missing access that slow or stop progress on the 24-week portfolio. Times use America/Chicago (UTC−06:00). An item stays **Active** until a repeatable check proves it is fixed. When fixed, add the resolution timestamp and verification command; do not delete the historical entry.
+
+## Active blockers
+
+### B-001 — Ubuntu WSL VM will not start
+
+- **Status:** Active
+- **Logged:** 2026-12-02 22:45:18 -06:00
+- **First observed:** 2026-12-02, exact time not captured in the tool transcript
+- **Symptom:** `wsl.exe -d Ubuntu -u root -- echo WSL_OK` returns `Wsl/Service/CreateInstance/CreateVm/E_ABORT` or `Wsl/Service/E_UNEXPECTED` with “Operation aborted” / “Catastrophic failure.” `wsl.exe --list --verbose` still lists Ubuntu as stopped.
+- **Context:** Ubuntu's VHD was moved to `D:\WSL\Ubuntu\ext4.vhdx` because C: was nearly full. The VHD exists on D:, D: is healthy, and the WSL registry `BasePath` points to `D:\WSL\Ubuntu`. The move initially failed after transferring the VHD, so the path was repaired and Docker did start once afterward.
+- **Impact:** Docker cannot be started now. This prevents rebuilding the Alpine API image, running the image-level Trivy scan, generating an image SBOM, signing the image, and testing Compose-dependent work for Weeks 3, 4, and 23.
+- **What would help:** Restart Windows, then run `wsl.exe -d Ubuntu -u root -- echo WSL_OK`. If it still fails, provide the resulting WSL error or restore WSL/virtualization service access. Do not unregister Ubuntu or delete `D:\WSL\Ubuntu\ext4.vhdx`; it contains the Docker volumes and local stack.
+- **Resolution record:** Leave blank until `wsl.exe -d Ubuntu -u root -- echo WSL_OK` succeeds and `docker ps` shows the expected stack.
+- **Latest check:** 2026-12-02 23:02:33 -06:00 — the same command still returned `Wsl/Service/CreateInstance/CreateVm/E_ABORT`. No resolution action has been taken.
+
+### B-002 — Built-image scan cannot be completed
+
+- **Status:** Active; dependent on B-001
+- **Logged:** 2026-12-02 22:45:18 -06:00
+- **Symptom:** The prior Debian image scan completed and was blocked by 59 HIGH findings. A candidate change to `python:3.13-alpine` was made, but its Docker build was interrupted when WSL stopped starting.
+- **Impact:** Week 3 cannot close its image-remediation gate. Week 4 cannot claim an image SBOM or signed image. The CI workflow contains the intended build/scan gate, but it has not run in hosted GitHub Actions.
+- **What would help:** Clear B-001, then run `docker compose build --pull --no-cache api`, `benchmarks/run-image-scan.sh`, and the release-policy evaluator. Record the new finding counts and exit code here and in `progress.md`.
+- **Resolution record:** Add the timestamp, image digest, Trivy version, report path, and policy result after a successful scan.
+
+### B-003 — Hosted GitHub CI run is unavailable
+
+- **Status:** Active
+- **Logged:** 2026-12-02 22:45:18 -06:00
+- **Symptom:** The workflow exists locally, but no hosted GitHub run has been observed. The repository has not been published because GitHub publishing was intentionally deferred.
+- **Impact:** Hosted runner behavior, action permissions, artifact upload, and the real CI gate remain unverified. This affects Weeks 3, 4, and 12.
+- **What would help:** Provide a GitHub remote and authorize publishing/CI, or run the workflow in an authorized repository and share the run result. No token should be pasted into this workspace.
+- **Resolution record:** Add the workflow run URL, commit SHA, job result, and artifact names when available.
+
+### B-004 — Windows host cannot reach WSL-bound localhost services
+
+- **Status:** Active environment limitation
+- **Logged:** 2026-12-02 22:45:18 -06:00
+- **Symptom:** The containers bind to WSL loopback addresses; Windows-host requests to the mapped API and Keycloak ports did not work in this environment. Commands run inside Ubuntu WSL did work when WSL was healthy.
+- **Impact:** Browser-based demonstrations and Windows-host integration checks cannot be completed against the local stack. This limits Weeks 1–2 demos and later end-to-end testing.
+- **What would help:** Use WSL for runtime checks, or configure an approved WSL networking/port-forwarding arrangement and verify it with an explicit health request. Do not expose the database port publicly.
+- **Resolution record:** Add the exact Windows request and successful response timestamp when reproducible.
+
+## Resolved blockers
+
+No active blocker has been resolved since this log was created. Historical incidents remain documented in the active entries so their recovery can be verified rather than assumed.
+
+## Update procedure
+
+For every change, append a timestamped note under the relevant entry with: the command or user action, the observed output, the evidence file, and whether the item changed to **Resolved**. Keep the original failure text and timestamp intact.

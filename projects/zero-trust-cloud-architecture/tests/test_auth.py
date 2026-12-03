@@ -5,7 +5,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import HTTPException
 
-from app.auth import verify_token
+from app.auth import validate_provider_urls, verify_token
 
 
 @pytest.fixture(scope="module")
@@ -75,3 +75,22 @@ def test_rejects_missing_department(keys):
     with pytest.raises(HTTPException) as error:
         verify_token(token, public, "https://identity.example.test/realms/demo", "zero-trust-api")
     assert error.value.status_code == 401
+
+
+@pytest.mark.parametrize("jwks_url,introspection_url", [
+    ("file:///etc/passwd", "file:///etc/passwd"),
+    ("http://attacker.example.test/realms/demo/protocol/openid-connect/certs", "http://attacker.example.test/realms/demo/protocol/openid-connect/token/introspect"),
+    ("http://identity:8080/realms/demo/protocol/openid-connect/certs", "http://other:8080/realms/demo/protocol/openid-connect/token/introspect"),
+])
+def test_rejects_untrusted_provider_endpoints(jwks_url, introspection_url):
+    with pytest.raises(HTTPException) as error:
+        validate_provider_urls("http://localhost:8080/realms/demo", jwks_url, introspection_url)
+    assert error.value.status_code == 503
+
+
+def test_accepts_local_provider_endpoints():
+    validate_provider_urls(
+        "http://localhost:8080/realms/demo",
+        "http://identity:8080/realms/demo/protocol/openid-connect/certs",
+        "http://identity:8080/realms/demo/protocol/openid-connect/token/introspect",
+    )

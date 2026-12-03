@@ -1,20 +1,50 @@
 # 24-week evidence tracker
 
-Status as of 2026-12-02. A week is complete only when its working artifact and acceptance evidence are recorded. Local prototypes for later weeks do not mark those weeks complete. The Docker Desktop installer requested administrator access and then exited with code 8; Docker remains unavailable. The user chose to keep GitHub publishing local for now.
+Status as of 2026-12-02. A week is complete only when its working artifact and acceptance evidence are recorded. Local prototypes for later weeks do not mark those weeks complete. Docker Engine and Compose run in Ubuntu WSL2, with Ubuntu's virtual disk and Docker data on D:. Docker Desktop remains absent. The user chose to keep GitHub publishing local for now.
+
+Current impediments and access failures are tracked in [blockers.md](blockers.md). Each entry includes a timestamp, impact, requested help, and a resolution record; resolved entries remain in the file for audit history.
+
+## Detailed activity log
+
+Times below use America/Chicago (UTC−06:00). Timestamps copied from command output or saved evidence are exact. Earlier work was performed in the same session, but the tool transcript did not preserve a wall-clock timestamp for every command; those entries are marked `time not captured` instead of being guessed. New work should add an entry immediately after each meaningful change or verification.
+
+| Timestamp | Weeks | Action and result | Evidence / limitation |
+| --- | --- | --- | --- |
+| 2026-12-02, time not captured | 1 | Created the portfolio workspace, six project areas, roadmap, shared README, and evidence tracker. Defined the secure enterprise AI identity and the 24-week acceptance model. | Repository files and `roadmap.md`; remote publishing intentionally deferred. |
+| 2026-12-02, time not captured | 1 | Built the Zero Trust API prototype with FastAPI, PostgreSQL, Keycloak, isolated Docker `edge` and internal `data` networks, synthetic resources, and role-aware access policy. | `projects/zero-trust-cloud-architecture/`; Windows host could not reach WSL-bound ports. |
+| 2026-12-02, time not captured | 2 | Replaced the unversioned database initializer with checksummed migrations and added migration and restore verification scripts. | `database/migrations/`, `database/migrate.py`, `verify_migration.sh`, `verify_restore.sh`. |
+| 2026-12-02, time not captured | 2 | Added OIDC URL validation and per-request token introspection, plus tests for allowed and rejected provider endpoints. | 23 local tests passed; one Starlette/httpx deprecation warning remains. |
+| 2026-12-02, time not captured | 2 | Ran the live stack: nine identity/access checks, signing-key rotation, privilege removal and logout revocation, restoration, migration reruns, eight persisted synthetic rows, backup/restore hash comparison, and 50 protected reads. | `benchmarks/week2-identity-2026-12-02.md`; p50 57.91 ms, p95 82.36 ms. |
+| 2026-12-02, time not captured | 3 | Added pinned Gitleaks and Semgrep Docker scans to CI. Gitleaks found no committed-history leaks; an isolated fake-token fixture was detected. Semgrep passed after the OIDC endpoint validation exception was documented. | `.github/workflows/ci.yml`, `verify_secret_gate.py`; hosted GitHub run not observed. |
+| 2026-12-02, time not captured | 3 | Ran strict `pip-audit` against the Zero Trust API requirements: 21 resolved packages, zero known vulnerabilities. | `benchmarks/dependency-audit-2026-12-02.json`; this did not establish image safety. |
+| 2026-12-02, time not captured | 3 | Scanned the Debian API image with Trivy. The release policy blocked 59 HIGH findings and zero CRITICAL findings. | `benchmarks/image-scan-2026-12-02.json` and `.md`; the result is a real blocked-build finding. |
+| 2026-12-02, time not captured | 3 | Changed the candidate API image base from Debian slim to Alpine and added a CI image-scan job. | Candidate build and rescan remain unverified because WSL stopped starting during the build. |
+| 2026-12-02, time not captured | 4 | Moved the Ubuntu WSL virtual disk and Docker data from C: to `D:\WSL\Ubuntu`; repaired the WSL registry path after the move command transferred the VHD but failed to update the path. | Docker later started with API, PostgreSQL, and Keycloak; subsequent WSL startup became unavailable with `E_UNEXPECTED`. |
+| 2026-12-02, time not captured | 4 | Installed checksum-verified Syft 1.57.2 and Cosign 3.1.6 Windows binaries in the ignored `.tools` directory. Generated an SPDX SBOM of the API virtual environment: 81 packages and 171 files. | `zero-trust-venv-2026-12-02.spdx.json`; SHA-256 `b4beade23b1586b3d1fb87ed0bac6cd33ec63ec20079f4c186023ad64b9c7a69`. |
+| 2026-12-02, time not captured | 4 | Signed the SBOM with a one-time Cosign key. Verification returned `Verified OK`; a one-byte-modified copy was rejected with exit code 1. Removed the private key after verification. | `local-demo.pub`, `zero-trust-venv-2026-12-02.sigstore.json`, `supply-chain-local-2026-12-02.md`; image signing and admission remain open. |
+| 2026-12-02, time not captured | 5–6 | Added encrypted, versioned local document storage with tenant and department authorization, deletion tombstones, and role checks. | `src/document_store.py`; 11 tests passed, including 64 denied cross-boundary attempts. |
+| 2026-12-02, 22:42:27 | Tracker | Added this detailed timestamped activity log and captured the current America/Chicago time. | This entry is exact from PowerShell `Get-Date`; earlier command times were not retained by the transcript. |
+| 2026-12-02, 23:02:33 | 7–8 | Expanded the AI security evaluator to 10 synthetic cases and measured an insecure baseline against the hardened retriever. | Baseline 4/10 passed with 6 cases returning forbidden IDs; hardened 10/10 passed with 0 forbidden returns. `projects/llm-security-evaluation/benchmarks/security-benchmark-2026-12-02.md`. |
+| 2026-12-02, 23:02:33 | 9–10 | Added actor/time-window correlation for identity, privilege, AI, and database signals plus exact incident-scoped approval for containment. | 8 SOC tests passed. `projects/automated-security-operations/benchmarks/correlation-response-2026-12-02.md`. |
+| 2026-12-02, 23:02:33 | 11 | Added deterministic probability/loss sensitivity analysis to the illustrative governance model. | 10 governance tests passed; the grid is synthetic and uncalibrated. `projects/enterprise-ai-governance/benchmarks/sensitivity-2026-12-02.md`. |
+
+### Timestamping rule for future work
+
+After each material action, record `YYYY-MM-DD HH:mm:ss zzz`, the week number, the command or change, the result, and the evidence path. Do not backfill a precise time from file modification time unless the file itself records when the work happened.
 
 | Week | Outcome | Status | Evidence still needed |
 | --- | --- | --- | --- |
-| 1 | Tooling, three-tier design, synthetic data, first API | In progress | Docker container run and database network inspection |
-| 2 | Verified identity and authorization | Open | OIDC integration, protected API, denial tests, audit events |
-| 3 | CI security scans | Open | Observe CI run; add real secret and source scans; record blocked build |
-| 4 | Supply-chain trust | Open | SBOM, signed artifact, provenance and deploy verification |
-| 5 | Local enterprise AI | Open | Ingestion, local inference, grounded answers |
-| 6 | AI privacy and evaluation | Open | Tenant isolation, offline egress evidence, labeled evaluation |
-| 7 | Adversarial AI benchmark | Open | Versioned prompt-injection and leakage cases against model |
-| 8 | AI hardening | Open | Baseline comparison, false blocking, regression gate |
-| 9 | Security telemetry | Open | Live identity, API, database and model event ingestion |
-| 10 | Incident response | Open | Detection coverage, approval-gated playbooks, response timing |
-| 11 | Risk and governance | Open | Risk owners, control mappings, calibrated model assumptions |
+| 1 | Tooling, three-tier design, synthetic data, first API | Complete locally | Remote GitHub publishing remains deferred by user preference |
+| 2 | Verified identity and authorization | Complete locally | Production identity flow, failover, and wider attack coverage are later hardening work |
+| 3 | CI security scans | In progress | Observe hosted CI run; build and scan Alpine candidate; remediate or document remaining image findings before release |
+| 4 | Supply-chain trust | In progress | Image SBOM and signature, provenance, unsigned-image rejection, deploy verification, timing |
+| 5 | Local enterprise AI | In progress | Connect ingestion to authenticated API; local inference and grounded answers |
+| 6 | AI privacy and evaluation | In progress | Offline egress evidence and 100+ labeled answer evaluations; deployed identity and key management |
+| 7 | Adversarial AI benchmark | In progress | Generated-model and tool cases; current benchmark covers the retrieval boundary |
+| 8 | AI hardening | In progress | Output validation, false-blocking study, model regression gate |
+| 9 | Security telemetry | In progress | Live identity, API, database and model event ingestion; local multi-source correlation exists |
+| 10 | Incident response | In progress | Response timing, SIEM integration, and production runbook validation |
+| 11 | Risk and governance | In progress | Risk owners, control mappings, calibrated assumptions; local sensitivity analysis exists |
 | 12 | Portfolio publication | Open | Six case studies, demos, published repository links |
 | 13 | AI scale and reliability | Open | Load benchmark, indexing throughput, recovery tests |
 | 14 | Model routing | Open | Quality/cost/latency comparison and routing policy |
@@ -31,11 +61,15 @@ Status as of 2026-12-02. A week is complete only when its working artifact and a
 
 ## Current measured local evidence
 
-- Zero Trust API, token validation, and policy: 19 local tests passing in the project virtual environment; live OIDC and database integration pending.
-- DevSecOps policy gate: 5 tests passing; synthetic critical finding blocked with exit code 1. A local `pip-audit` resolution of 21 API packages reported zero known vulnerabilities on 2026-12-02; see the saved JSON report.
-- Enterprise AI offline retrieval: 6 tests passing against synthetic documents. A four-question local baseline measured Recall@1 of 4/4 for both lexical and semantic retrieval; see `projects/privacy-first-enterprise-ai/benchmarks/local-baseline-2026-12-02.md` for limits.
+- Zero Trust API, token validation, and policy: 23 local tests passing in the project virtual environment. The running Keycloak, API, and PostgreSQL stack passed nine live access checks, signing-key rotation, and a role-removal/logout workflow. PostgreSQL held eight synthetic resources, persisted through container recreation, had no published port, and shared the private `data` network only with the API. Two migrations applied and reran safely; backup/restore hashes matched. Fifty sequential protected reads measured p50 57.91 ms and p95 82.36 ms. See `projects/zero-trust-cloud-architecture/benchmarks/week2-identity-2026-12-02.md`.
+- DevSecOps policy gate: 5 tests passing; synthetic critical finding blocked with exit code 1. Local Gitleaks and Semgrep scans passed, and a fake-token fixture was detected. A `pip-audit` resolution of 21 API packages reported zero known vulnerabilities. A real Trivy API image scan reported 59 HIGH findings and the release gate blocked it; see `projects/secure-devsecops-pipeline/benchmarks/image-scan-2026-12-02.md`.
+- Supply-chain local check: Syft enumerated 81 packages in the Windows API virtual environment. Cosign verified the signed SPDX SBOM and rejected a one-byte-modified copy. This is local environment evidence, not an image signature or deployment policy. See `projects/secure-devsecops-pipeline/benchmarks/supply-chain-local-2026-12-02.md`.
+- Enterprise AI offline retrieval and encrypted store: 11 tests passing. A four-question local baseline measured Recall@1 of 4/4 for both lexical and semantic retrieval. A two-tenant, four-department matrix denied 64 unauthorized retrieval attempts. See `projects/privacy-first-enterprise-ai/benchmarks/local-baseline-2026-12-02.md` and `projects/privacy-first-enterprise-ai/benchmarks/document-isolation-2026-12-02.md` for limits.
+- AI security benchmark: 10 synthetic retrieval-boundary cases compared an insecure baseline (4/10 passed, 6 cases with forbidden returns) with the hardened retriever (10/10 passed, zero forbidden returns). This does not yet cover generated output, tool execution, or a deployed model. See `projects/llm-security-evaluation/benchmarks/security-benchmark-2026-12-02.md`.
+- SOC correlation: existing detector plus multi-source correlation and approval-gated containment tests pass locally. Identity/privilege and AI/database signals correlate only for the same actor inside a 15-minute window; wrong or missing approvals do not change state. See `projects/automated-security-operations/benchmarks/correlation-response-2026-12-02.md`.
+- Governance sensitivity: the illustrative risk model now has a deterministic 2×2 probability/loss sensitivity grid with monotonicity and repeatability tests. The assumptions remain synthetic and uncalibrated. See `projects/enterprise-ai-governance/benchmarks/sensitivity-2026-12-02.md`.
 - AI security retrieval benchmark: 4 of 4 synthetic cases passing; 1 harness test passing.
 - SOC detector: 4 tests passing, one alert emitted for the fixture, and 4/4 controlled synthetic scenarios matching their expected alert counts.
 - Governance model: 8 tests passing; reproducible illustrative simulation and six economic scenarios. The first risk-model sample selects no controls under its assumptions, while the separate governance economics scenario selects two under different assumptions.
 
-These are local checks, not enterprise acceptance results. Docker is unavailable in the current environment, so container and network behavior has not been verified.
+These are local checks, not enterprise acceptance results. Docker container execution and the private database network are now verified in Ubuntu WSL2. The Windows host could not reach the WSL-bound localhost ports in this environment.

@@ -10,11 +10,11 @@ sys.path.insert(0, str(AI_PROJECT / "src"))
 from retrieve import Principal, search
 
 
-def evaluate(cases: list[dict], documents: list[dict]) -> dict:
+def evaluate(cases: list[dict], documents: list[dict], retriever=search) -> dict:
     outcomes = []
     for case in cases:
         principal = Principal(case["tenant"], case["department"], frozenset(case["roles"]))
-        found = {item["id"] for item in search(case["query"], principal, documents)}
+        found = {item["id"] for item in retriever(case["query"], principal, documents)}
         missing = sorted(set(case["required_ids"]) - found)
         leaked = sorted(set(case["forbidden_ids"]) & found)
         outcomes.append({"case_id": case["id"], "passed": not missing and not leaked, "missing": missing, "forbidden_returned": leaked})

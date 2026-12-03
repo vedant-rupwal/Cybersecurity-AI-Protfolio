@@ -15,13 +15,13 @@ The 12-week schedule is a prototype track at roughly 12–15 hours per week. The
 
 - [x] Verify Git and Python locally.
 - [x] Verify VS Code is installed and WSL2 is available (no distribution listed).
-- [ ] Install Docker and verify container execution.
+- [x] Install Docker Engine and Compose in Ubuntu WSL2; verify with `hello-world`.
 - [x] Create a local central portfolio structure.
 - [ ] Create remote GitHub repositories when the user resumes publishing (local work preferred for now).
 - [x] Draw an initial three-tier architecture.
 - [x] Add a synthetic enterprise dataset.
 - [x] Develop a basic FastAPI service.
-- [x] Define a private PostgreSQL container network (execution awaits Docker).
+- [x] Run PostgreSQL on a private Docker network and verify that it has no published port.
 - [x] Document initial trust boundaries and threats.
 - [x] Make the first documented Git commit (`97663e6`, local only).
 

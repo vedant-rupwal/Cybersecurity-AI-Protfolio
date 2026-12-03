@@ -2,6 +2,8 @@
 
 **Status:** Accepted for the Week 1 scaffold.
 
+ADR 002 records the later identity and revocation design that implements this scaffold.
+
 ## Context
 
 The project needs an API, a database, and department-specific synthetic resources. An API that trusts a caller-supplied role or department header would undermine the access-control demonstration.
