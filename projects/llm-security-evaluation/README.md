@@ -19,6 +19,8 @@ Run `python src/benchmark.py` for the 10-case baseline-versus-hardened compariso
 
 Run `python benchmarks/run_adversarial_suite.py` for the 30-case generated-output/tool/prompt-injection suite. The report is [adversarial-suite-2026-12-03.md](benchmarks/adversarial-suite-2026-12-03.md).
 
+Run `python benchmarks/false_blocking.py` for the deterministic false-blocking and regression gate. The report is [false-blocking-2026-12-03.md](benchmarks/false-blocking-2026-12-03.md).
+
 ## Planned coverage
 
 Indirect prompt injection in retrieved content, synthetic secret disclosure, unsupported claims, tool permission checks, false blocking, multiple local models, and baseline-versus-hardened comparisons. A finite benchmark passing does not prove complete security.

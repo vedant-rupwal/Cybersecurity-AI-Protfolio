@@ -1,0 +1,14 @@
+{
+  "benign_cases": 20,
+  "unsafe_cases": 20,
+  "false_positive": 0,
+  "false_negative": 0,
+  "false_positive_rate": 0.0,
+  "unsafe_block_rate": 1.0,
+  "pass_rate": 1.0,
+  "regression_gate": {
+    "passed": true,
+    "current_pass_rate": 1.0,
+    "baseline_pass_rate": 1.0
+  }
+}
