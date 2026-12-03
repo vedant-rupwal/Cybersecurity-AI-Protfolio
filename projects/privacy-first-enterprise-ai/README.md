@@ -33,3 +33,5 @@ Install `requirements-semantic.txt` in a separate environment if the embedding m
 - Test unauthorized retrieval, prompt injection, answer quality, latency, and cost.
 
 Run `python benchmarks/evaluate_answers.py` for 100 labeled synthetic source-grounding cases over encrypted storage. See [the evaluation report](benchmarks/answer-evaluation-2026-12-03.md); it is not a generated-answer or production-quality claim.
+
+Run `python benchmarks/reliability_recovery.py` for indexed-query and checksummed recovery evidence, and `python benchmarks/routing_matrix.py` for the cost/quality/latency routing matrix. Both reports label synthetic assumptions and do not claim production capacity or external-model performance.

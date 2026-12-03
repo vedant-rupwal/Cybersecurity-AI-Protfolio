@@ -1,0 +1,16 @@
+{
+  "suite": "authorized-index-reliability-v1",
+  "generated_at": "2026-12-03T01:04:12-06:00",
+  "documents": 1500,
+  "queries": 1000,
+  "build_ms": 0.003,
+  "mean_query_ms": 6.869,
+  "p95_query_ms": 9.0007,
+  "snapshot_sha256": "a45218df7f3170e92e1156a9dcd624407c31b9f2c2c2263f276a07a53ab812ab",
+  "recovery_matches": true,
+  "tamper_rejected": true,
+  "passed": true,
+  "limitations": [
+    "synthetic in-process index; no multi-node failover, concurrent writer, or production storage claim"
+  ]
+}
