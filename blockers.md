@@ -15,6 +15,7 @@ This file records failures, unavailable systems, and missing access that slow or
 - **What would help:** Restart Windows, then run `wsl.exe -d Ubuntu -u root -- echo WSL_OK`. If it still fails, provide the resulting WSL error or restore WSL/virtualization service access. Do not unregister Ubuntu or delete `D:\WSL\Ubuntu\ext4.vhdx`; it contains the Docker volumes and local stack.
 - **Resolution record:** Leave blank until `wsl.exe -d Ubuntu -u root -- echo WSL_OK` succeeds and `docker ps` shows the expected stack.
 - **Update 2026-12-03 00:00:35 -06:00:** `wsl -d Ubuntu -- echo ready` returned `Wsl/Service/E_UNEXPECTED` (`Catastrophic failure`). The VHD remains at `D:\WSL\Ubuntu\ext4.vhdx` and registration still points to `D:\WSL\Ubuntu`; a non-destructive WSL service restart could not open the service. No unregister, delete, or VHD overwrite was attempted.
+- **Update 2026-12-03 00:42:09 -06:00:** User-side checks show WSL 3.0.5 updated, `HypervisorPresent=True`, and `WSLService`, `vmcompute`, and `hns` running on physical Lenovo model `20UD000CUS`; Ubuntu still fails with `Failed to detect nested virtualization support, ERROR_INVALID_DATA`. Next safe checks are elevated one-feature-at-a-time status, BIOS Intel Virtualization/VT-d, and `bcdedit /set hypervisorlaunchtype auto` followed by reboot.
 - **Latest check:** 2026-12-02 23:02:33 -06:00 — the same command still returned `Wsl/Service/CreateInstance/CreateVm/E_ABORT`. No resolution action has been taken.
 
 ### B-002 — Built-image release policy remains blocked
