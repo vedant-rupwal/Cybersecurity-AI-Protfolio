@@ -28,3 +28,23 @@ class TenantKeyProvider:
         if tenant not in self._keys:
             raise KeyError(f"unknown tenant: {tenant}")
         return tuple(version for version, _ in self._keys[tenant])
+
+
+class ManagedTenantKeyProvider:
+    """Adapter contract for a KMS/secret-manager-backed tenant key service."""
+
+    def __init__(self, fetch_current, rotate_remote):
+        self._fetch_current = fetch_current
+        self._rotate_remote = rotate_remote
+
+    def current(self, tenant: str) -> bytes:
+        key = self._fetch_current(tenant)
+        if not isinstance(key, bytes) or not key:
+            raise KeyError(f"managed key unavailable: {tenant}")
+        return key
+
+    def rotate(self, tenant: str) -> int:
+        version = self._rotate_remote(tenant)
+        if not isinstance(version, int) or version < 1:
+            raise ValueError("managed rotation returned an invalid version")
+        return version

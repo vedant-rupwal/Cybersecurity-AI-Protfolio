@@ -9,7 +9,7 @@ from fastapi import HTTPException
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from identity import JwtIdentityVerifier
-from key_provider import TenantKeyProvider
+from key_provider import ManagedTenantKeyProvider, TenantKeyProvider
 from cryptography.fernet import Fernet
 
 
@@ -51,6 +51,16 @@ class IdentityAndKeyTests(unittest.TestCase):
         self.assertEqual(provider.rotate("alpha"), 2)
         self.assertEqual(provider.versions("alpha"), (1, 2))
         self.assertNotEqual(first, provider.current("alpha"))
+
+    def test_managed_key_adapter_rejects_invalid_provider_output(self):
+        key = Fernet.generate_key()
+        versions = []
+        provider = ManagedTenantKeyProvider(lambda tenant: key, lambda tenant: versions.append(2) or 2)
+        self.assertEqual(provider.current("alpha"), key)
+        self.assertEqual(provider.rotate("alpha"), 2)
+        self.assertEqual(versions, [2])
+        with self.assertRaises(KeyError):
+            ManagedTenantKeyProvider(lambda tenant: None, lambda tenant: 2).current("alpha")
 
 
 if __name__ == "__main__":
