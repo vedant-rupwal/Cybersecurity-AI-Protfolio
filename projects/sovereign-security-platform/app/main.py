@@ -116,6 +116,43 @@ def health() -> dict[str, str]:
     return {"status": "ok", "mode": "local-control-plane"}
 
 
+@app.get("/readyz", tags=["operations"])
+def readiness() -> dict[str, Any]:
+    """Report whether the appliance can safely accept protected traffic."""
+    environment = os.getenv("APP_ENV", "development").strip().lower()
+    auth_mode = os.getenv("PLATFORM_AUTH_MODE", "bootstrap").strip().lower()
+    if auth_mode == "oidc":
+        identity_ready = all(
+            os.getenv(name, "")
+            for name in (
+                "OIDC_ISSUER",
+                "OIDC_AUDIENCE",
+                "OIDC_JWKS_URL",
+                "OIDC_INTROSPECTION_URL",
+                "OIDC_CLIENT_ID",
+                "OIDC_CLIENT_SECRET",
+                "OIDC_TRUSTED_HOSTS",
+            )
+        )
+    else:
+        identity_ready = len(os.getenv("PLATFORM_AUTH_SECRET", "").encode("utf-8")) >= 32
+    checks = {
+        "persistent_storage": control_plane.has_persistent_storage,
+        "customer_key_encryption": control_plane.encryption_enabled,
+        "audit_chain": control_plane.audit_chain_verified,
+        "authentication": identity_ready,
+        "auth_mode": auth_mode if auth_mode in {"bootstrap", "oidc"} else "invalid",
+    }
+    required = ["persistent_storage", "audit_chain", "authentication"]
+    if environment in {"staging", "production"}:
+        required.append("customer_key_encryption")
+    ready = checks["auth_mode"] != "invalid" and all(checks[name] for name in required)
+    payload = {"status": "ready" if ready else "not_ready", "environment": environment, "checks": checks}
+    if not ready:
+        raise HTTPException(status_code=503, detail=payload)
+    return payload
+
+
 @app.get("/v1/agents", tags=["control-plane"])
 def list_agents(actor: Actor = Depends(current_actor)) -> list[dict[str, Any]]:
     return [_json(agent) for agent in control_plane.list_agents(actor)]

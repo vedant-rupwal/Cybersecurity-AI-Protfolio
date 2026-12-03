@@ -21,6 +21,7 @@ default: it does not call an external model, collector, or update service.
 - Ed25519-signed telemetry envelopes with monotonic sequence checks and digest-only storage.
 - A local inference gateway that requires a pinned model artifact and rejects missing backends.
 - A read-only connector registry with declared source types, batch limits, cursor bounds, and egress policy checks.
+- A local plain/gzip line connector that reads within an explicit path boundary, hashes records, signs metadata, and never stores the source line.
 - A tool catalog that emits no-network OCI sandbox plans with read-only filesystems, dropped capabilities, and resource limits.
 - Safe dry-run execution; no customer-side remediation connector is enabled yet.
 
@@ -42,8 +43,11 @@ $env:PLATFORM_STATE_DB = "state/control-plane.sqlite3"
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 ```
 
-`GET /healthz` is unauthenticated and only reports process health. All control
-plane routes fail closed unless authentication is configured. The default
+`GET /healthz` is unauthenticated and only reports process health. `GET
+/readyz` is the deployment gate: it returns HTTP 503 until durable storage,
+authentication, audit-chain integrity, and (in staging/production) customer-key
+encryption are configured. All control-plane routes fail closed unless
+authentication is configured. The default
 bootstrap HMAC token helper is for this local slice only. Set
 `PLATFORM_AUTH_MODE=oidc` and configure the trusted issuer, JWKS, audience,
 introspection endpoint, client credentials, and tenant claim for a deployed
@@ -80,6 +84,19 @@ Future collectors must be outbound-only from the customer environment, use
 tenant-bound service identities, and send bounded references/digests to the
 control plane. Customer source code, credentials, prompts, model context, and
 findings must not cross the deployment boundary.
+
+### Monitoring a customer environment
+
+An appliance operator provisions a source identity, points a read-only
+connector at a customer-owned export or log spool, and grants the connector a
+tenant-scoped `telemetry.read` capability. The local connector reads a bounded
+batch, computes a SHA-256 digest for each record, signs the envelope with a
+customer-held Ed25519 key, and submits only the envelope to the local control
+plane. Sequence numbers prevent replay, the source path is restricted to an
+explicit allowlisted root, and the raw line remains in the customer's source
+system. Production adapters should replace the fixture line connector with
+native endpoint, cloud, EDR, identity, DNS, network, and code integrations
+using the same contract.
 
 See the [threat model](security/threat-model.md) for the trust boundaries,
 admission rules, current controls, and residual risks.

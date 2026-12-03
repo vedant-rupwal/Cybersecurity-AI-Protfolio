@@ -64,6 +64,7 @@ class ControlPlane:
         self._audit: list[AuditEvent] = []
         self._sources: dict[str, SourceIdentity] = {}
         self._source_offsets: dict[str, int] = {}
+        self._audit_chain_verified = True
         if db_path:
             if db_path != ":memory:":
                 Path(db_path).parent.mkdir(parents=True, exist_ok=True)
@@ -86,6 +87,21 @@ class ControlPlane:
                 self._db.commit()
                 self._db.close()
                 self._db = None
+
+    @property
+    def has_persistent_storage(self) -> bool:
+        """Whether the control plane is backed by a durable local database."""
+        return self._db is not None
+
+    @property
+    def encryption_enabled(self) -> bool:
+        """Whether sensitive job fields use the configured customer key."""
+        return self._cipher is not None
+
+    @property
+    def audit_chain_verified(self) -> bool:
+        """Whether all loaded audit records have verifiable hash links."""
+        return self._audit_chain_verified
 
     @staticmethod
     def _dt(value: str) -> datetime:
@@ -223,10 +239,12 @@ class ControlPlane:
 
     def _verify_audit_chain(self) -> None:
         previous_hash = ""
+        self._audit_chain_verified = True
         for event in self._audit:
             if not event.event_hash:
                 # Records created before hash chaining remain explicitly
                 # legacy/unverified; the first chained event starts a new link.
+                self._audit_chain_verified = False
                 continue
             if event.previous_hash != previous_hash or event.event_hash != self._event_hash(
                 tenant_id=event.tenant_id,

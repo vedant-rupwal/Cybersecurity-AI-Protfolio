@@ -1,50 +1,53 @@
 # Sovereign control-plane implementation evidence
 
-**Recorded:** 2026-12-03 17:09:11 -06:00
+**Recorded:** 2026-12-03 17:39:08 -06:00
 **Repository:** `Cybersecurity-AI-Protfolio`  
 **Environment:** Windows 10 Education 25H2, build 26200; Python 3.13.7; Docker Engine 29.1.3; Docker Compose 2.40.3 when Ubuntu WSL2 was running.
 
 **Implementation commits:** `3c80ca5` (platform slice), `32eafcc` (platform
-image CI coverage), `c5642fd` (persistent-volume smoke-test fix), and `23a30b4`
-(OIDC/local-inference boundaries). The current increment adds connector
-contracts, sandbox planning, the threat model, and customer-key envelope
-encryption and tamper-evident audit chaining.
+image CI coverage), `c5642fd` (persistent-volume smoke-test fix), `23a30b4`
+(OIDC/local-inference boundaries), `66d52b6` (encrypted state and audit
+chaining), and `660a12b` (deterministic tamper tests). The current increment
+adds connector contracts, sandbox planning, the threat model, customer-key
+envelope encryption, tamper-evident audit chaining, a bounded local plain/gzip
+line connector, and an explicit readiness gate.
 
 ## Scope
 
 This increment extends the first local appliance slice with capability-scoped
 jobs, tenant checks, persisted SQLite state, approval-gated remediation, signed
 telemetry envelopes, OIDC/local-model boundaries, read-only connector
-contracts, no-network OCI sandbox planning, exact-host egress controls, signed
-update verification, a threat model, customer-key envelope encryption, and a
-hardened container definition.
+contracts, a bounded local plain/gzip line connector, no-network OCI sandbox
+planning, exact-host egress controls, signed update verification, a threat
+model, customer-key envelope encryption, and a hardened container definition.
 
 ## Files added or changed
 
 - `app/models.py`: bounded domain objects, digests, input validation.
 - `app/policy.py`: capability and role authorization rules.
-- `app/control_plane.py`: jobs, approvals, replay protection, audit, SQLite persistence, and safe dry-run execution.
+- `app/control_plane.py`: jobs, approvals, replay protection, audit, SQLite persistence, safe dry-run execution, and readiness properties.
 - `app/auth.py`: local bootstrap token verification; production OIDC remains required.
 - `app/telemetry.py`: Ed25519-signed, monotonic, digest-only telemetry envelopes.
 - `app/inference.py`: pinned local-model gateway with bounded context and fail-closed backend selection.
 - `app/oidc.py`: trusted-provider URL validation, RS256/JWKS verification, and active-token introspection.
 - `app/connectors.py`: read-only connector specs, batch/cursor limits, and signed telemetry handoff.
+- `app/connectors.py`: local line connector restricted to an explicit root; gzip/plain records become digest-only signed envelopes.
 - `app/sandbox.py`: bounded OCI tool plans with no network, read-only filesystem, and resource limits.
 - `app/crypto.py`: AES-256-GCM envelope encryption with tenant-scoped HKDF keys and a KMS/HSM provider boundary.
 - `app/control_plane.py`: tamper-evident audit hash chain verification on state load.
 - `security/threat-model.md`: trust boundaries, threats, controls, and admission rules.
 - `app/egress.py`: exact-host/port deny-by-default policy.
 - `app/updates.py`: Ed25519 update signature, digest, size, and validity-window verification.
-- `app/main.py`: authenticated FastAPI control-plane and collection endpoints.
+- `app/main.py`: authenticated FastAPI control-plane and collection endpoints plus `/readyz` deployment checks.
 - `Dockerfile`, `compose.yaml`, `requirements.txt`, `README.md`: local appliance packaging and operating boundary.
-- `tests/test_control_plane.py`: 15 control-plane, security-boundary, persistence, telemetry, inference, update, connector, sandbox, encryption, audit-chain, and API tests.
+- `tests/test_control_plane.py`: 16 control-plane, security-boundary, persistence, telemetry, inference, update, connector, sandbox, encryption, audit-chain, and API tests.
 - `.github/workflows/ci.yml` and root `README.md`: CI and portfolio integration.
 
 ## Commands and actual results
 
 | Timestamp (local) | Command | Expected | Observed |
 | --- | --- | --- | --- |
-| 17:09 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | All platform tests pass | **15 passed in 20.40s** |
+| 17:39 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | All platform tests pass, including local connector, deterministic tamper cases, and readiness gate | **16 passed in 3.10s** |
 | 17:02 | Production-mode container with `APP_ENV=production`, a 32-byte state key, a named state volume, read-only root filesystem, and dropped capabilities | Encrypted state configuration starts and remains protected | **HTTP 200 health; HTTP 401 without bearer token** |
 | 16:29 | Existing six project suite loop | Existing functionality remains green | **17 + 14 + 13 + 27 + 7 + 28 tests passed** |
 | 16:26 | `wsl -d Ubuntu -- docker compose ... config` without secret | Refuse missing secret | **Failed as expected: `PLATFORM_AUTH_SECRET` required** |
@@ -80,7 +83,7 @@ used in this evidence.
 - **Expected:** SQLite/WAL is single-node persistence. **Observed:** restart recovery passed; Postgres/HA is not implemented yet.
 - **Expected:** bootstrap HMAC tokens are not production human identity. **Observed:** the API rejects missing tokens; Keycloak/OIDC integration is still required.
 - **Expected:** no model runtime is bundled. **Observed:** requests fail closed without a registered local backend.
-- **Expected:** no collector connector is connected to an enterprise. **Observed:** only signed synthetic envelope tests ran.
+- **Expected:** the local line connector is a bounded adapter, not a complete enterprise integration. **Observed:** a gzip fixture was read from an allowlisted root, one digest-only signed envelope was verified, and a path escape was rejected; no customer source was used.
 - **Expected:** local derived keys are only a development adapter. **Observed:** encrypted state passed locally; customer KMS/HSM integration remains open.
 
 ## Risk and residual risk

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import gzip
 import hashlib
 import json
 import sqlite3
@@ -15,11 +16,11 @@ from app.control_plane import ControlPlane, StateConflict
 from app.egress import EgressPolicy
 from app.models import Actor, Agent, JobState
 from app.updates import UpdateManifest, UpdateRejected, verify_signed_update
-from app.telemetry import SourceIdentity, TelemetryEnvelope
+from app.telemetry import SourceIdentity, TelemetryEnvelope, verify_envelope
 from app.inference import InferenceRejected, LocalInferenceGateway, ModelProfile
 from app.oidc import validate_provider_urls
 from fastapi import HTTPException
-from app.connectors import CollectionBatch, CollectionRecord, ConnectorRegistry, ConnectorSpec
+from app.connectors import CollectionBatch, CollectionRecord, CollectionRequest, ConnectorRegistry, ConnectorRejected, ConnectorSpec, LocalLineConnector
 from app.sandbox import SandboxRejected, SandboxPlan, ToolCatalog, ToolSpec
 from app.crypto import EncryptionError, EnvelopeCipher, LocalDerivedKeyProvider
 
@@ -208,6 +209,44 @@ def test_connector_registry_is_read_only_and_feeds_signed_telemetry() -> None:
         ConnectorSpec("bad", "1", "test", read_only=False).validate()
 
 
+def test_local_line_connector_hashes_and_signs_without_storing_source_lines(tmp_path) -> None:
+    source = tmp_path / "exports" / "auth.txt.gz"
+    source.parent.mkdir()
+    with gzip.open(source, "wb") as stream:
+        stream.write(b"1,C625$@DOM1,U147@DOM1,C625,C625,Negotiate,Batch,LogOn,Success\n")
+        stream.write(b"2,C653$@DOM1,SYSTEM@C653,C653,C653,Negotiate,Service,LogOn,Success\n")
+    private = Ed25519PrivateKey.generate()
+    connector = LocalLineConnector(
+        connector_id="lanl-auth",
+        path=source,
+        allowed_root=tmp_path,
+        event_type="auth.event",
+        classification="restricted",
+        private_key=private,
+        max_line_bytes=512,
+    )
+    batch = connector.collect(CollectionRequest("tenant-a", "collector-1", None, 1))
+    assert len(batch.records) == 1
+    assert batch.next_cursor == "1"
+    record = batch.records[0]
+    assert record.envelope.payload_sha256 == hashlib.sha256(
+        b"1,C625$@DOM1,U147@DOM1,C625,C625,Negotiate,Batch,LogOn,Success"
+    ).hexdigest()
+    identity = SourceIdentity("collector-1", "tenant-a", private.public_key().public_bytes_raw(), frozenset({"telemetry.read"}))
+    verify_envelope(identity, record.envelope, record.signature_b64, 0)
+    assert not hasattr(record.envelope, "raw")
+    (tmp_path / "other").mkdir()
+    with pytest.raises(ConnectorRejected, match="outside"):
+        LocalLineConnector(
+            connector_id="escape",
+            path=source,
+            allowed_root=tmp_path / "other",
+            event_type="auth.event",
+            classification="restricted",
+            private_key=private,
+        )
+
+
 def test_tool_catalog_builds_bounded_no_network_sandbox_plan() -> None:
     catalog = ToolCatalog()
     catalog.register(ToolSpec("static-analysis", "local/security-tools:1", "finding.analyze", ("scan",)))
@@ -269,14 +308,21 @@ def test_audit_chain_detects_persisted_evidence_tampering(tmp_path) -> None:
         ControlPlane(database)
 
 
-def test_api_fails_closed_without_auth_and_supports_approved_dry_run(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_api_fails_closed_without_auth_and_supports_approved_dry_run(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     from app import main
 
+    replacement = ControlPlane(str(tmp_path / "api.sqlite3"))
+    replacement.register_agent(Agent("remediation-agent", "demo", frozenset({"remediation.execute"})))
+    monkeypatch.setattr(main, "control_plane", replacement)
     client = TestClient(main.app)
     monkeypatch.delenv("PLATFORM_AUTH_SECRET", raising=False)
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setenv("PLATFORM_AUTH_MODE", "bootstrap")
     assert client.get("/v1/agents").status_code == 503
+    assert client.get("/readyz").status_code == 503
     secret = "p" * 32
     monkeypatch.setenv("PLATFORM_AUTH_SECRET", secret)
+    assert client.get("/readyz").status_code == 200
     operator_token = mint_bootstrap_token(subject="operator-1", tenant_id="demo", roles={"operator"}, secret=secret)
     approver_token = mint_bootstrap_token(subject="approver-1", tenant_id="demo", roles={"approver"}, secret=secret)
     remediator_token = mint_bootstrap_token(subject="remediator-1", tenant_id="demo", roles={"remediator"}, secret=secret)
