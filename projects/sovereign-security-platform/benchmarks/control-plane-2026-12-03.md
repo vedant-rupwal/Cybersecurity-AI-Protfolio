@@ -1,6 +1,6 @@
 # Sovereign control-plane implementation evidence
 
-**Recorded:** 2026-12-03 16:55:18 -06:00  
+**Recorded:** 2026-12-03 16:55:18 -06:00
 **Repository:** `Cybersecurity-AI-Protfolio`  
 **Environment:** Windows 10 Education 25H2, build 26200; Python 3.13.7; Docker Engine 29.1.3; Docker Compose 2.40.3 when Ubuntu WSL2 was running.
 
