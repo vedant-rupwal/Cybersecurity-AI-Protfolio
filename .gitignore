@@ -12,11 +12,3 @@ projects/secure-devsecops-pipeline/benchmarks/api-image-scan-temp.tar
 projects/secure-devsecops-pipeline/benchmarks/trivy-cache/
 .tools/
 .vscode/
-
-# Local operator tracking files. These are already tracked in this repository;
-# these patterns prevent new copies from being staged if they are recreated.
-/blockers.md
-/progress.md
-/roadmap.md
-/.gitignore
-/datasets/
