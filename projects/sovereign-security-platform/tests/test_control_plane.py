@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
+import sqlite3
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -19,6 +21,7 @@ from app.oidc import validate_provider_urls
 from fastapi import HTTPException
 from app.connectors import CollectionBatch, CollectionRecord, ConnectorRegistry, ConnectorSpec
 from app.sandbox import SandboxRejected, SandboxPlan, ToolCatalog, ToolSpec
+from app.crypto import EncryptionError, EnvelopeCipher, LocalDerivedKeyProvider
 
 
 OPERATOR = Actor("operator-1", "tenant-a", frozenset({"operator"}))
@@ -213,6 +216,31 @@ def test_tool_catalog_builds_bounded_no_network_sandbox_plan() -> None:
         catalog.plan("static-analysis", ("--api-token=bad",))
     with pytest.raises(SandboxRejected, match="side-effecting"):
         ToolSpec("bad", "local/security-tools:1", "finding.analyze", side_effects=True).validate()
+
+
+def test_customer_key_encrypts_persisted_job_fields_and_detects_tampering(tmp_path) -> None:
+    database = str(tmp_path / "encrypted.sqlite3")
+    cipher = EnvelopeCipher(LocalDerivedKeyProvider(b"k" * 32))
+    first = ControlPlane(database, cipher=cipher)
+    first.register_agent(Agent("analysis", "tenant-a", frozenset({"finding.analyze"})))
+    created = first.submit_job(OPERATOR, agent_id="analysis", action="finding.analyze", target="repo:internal", parameters={"scope": "inventory"})
+    first.close()
+    with sqlite3.connect(database) as connection:
+        raw = connection.execute("SELECT job_json FROM control_jobs WHERE job_id = ?", (created.job_id,)).fetchone()[0]
+    assert "repo:internal" not in raw
+    assert "inventory" not in raw
+    assert "target_enc" in raw and "parameters_enc" in raw
+    restored_plane = ControlPlane(database, cipher=cipher)
+    restored = restored_plane.get_job(OPERATOR, created.job_id)
+    assert restored.target == "repo:internal"
+    restored_plane.close()
+    tampered = json.loads(raw)
+    tampered["target_enc"] = tampered["target_enc"][:-1] + ("A" if tampered["target_enc"][-1] != "A" else "B")
+    with sqlite3.connect(database) as connection:
+        connection.execute("UPDATE control_jobs SET job_json = ? WHERE job_id = ?", (json.dumps(tampered), created.job_id))
+        connection.commit()
+    with pytest.raises(EncryptionError):
+        ControlPlane(database, cipher=cipher)
 
 
 def test_api_fails_closed_without_auth_and_supports_approved_dry_run(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -15,6 +15,7 @@ import sqlite3
 from threading import RLock
 from typing import Any
 
+from app.crypto import EncryptionError, EnvelopeCipher
 from app.models import (
     Actor,
     Agent,
@@ -51,9 +52,10 @@ def _safe_details(details: Mapping[str, Any]) -> dict[str, Any]:
 
 
 class ControlPlane:
-    def __init__(self, db_path: str | None = None) -> None:
+    def __init__(self, db_path: str | None = None, cipher: EnvelopeCipher | None = None) -> None:
         self._lock = RLock()
         self._db_path = db_path
+        self._cipher = cipher
         self._db: sqlite3.Connection | None = None
         self._agents: dict[str, Agent] = {}
         self._jobs: dict[str, Job] = {}
@@ -88,24 +90,42 @@ class ControlPlane:
     def _dt(value: str) -> datetime:
         return datetime.fromisoformat(value)
 
-    @staticmethod
-    def _job_json(job: Job) -> str:
-        return json.dumps({
+    def _protect(self, tenant_id: str, value: Any) -> Any:
+        return self._cipher.encrypt_json(tenant_id=tenant_id, value=value) if self._cipher else value
+
+    def _unprotect(self, tenant_id: str, data: dict[str, Any], name: str) -> Any:
+        encrypted_name = name + "_enc"
+        if encrypted_name in data:
+            if data[encrypted_name] is None:
+                return None
+            if self._cipher is None:
+                raise EncryptionError("encrypted state requires a configured key provider")
+            return self._cipher.decrypt_json(tenant_id=tenant_id, value=data[encrypted_name])
+        return data.get(name)
+
+    def _job_json(self, job: Job) -> str:
+        protected = {
             "job_id": job.job_id,
             "tenant_id": job.tenant_id,
             "agent_id": job.agent_id,
             "action": job.action,
-            "target": job.target,
-            "parameters": job.parameters,
             "requested_by": job.requested_by,
             "status": job.status.value,
             "action_digest": job.action_digest,
             "created_at": job.created_at.isoformat(),
             "expires_at": job.expires_at.isoformat(),
             "approval_id": job.approval_id,
-            "result": job.result,
-            "error": job.error,
-        }, sort_keys=True, separators=(",", ":"))
+        }
+        if self._cipher:
+            protected.update({
+                "target_enc": self._protect(job.tenant_id, job.target),
+                "parameters_enc": self._protect(job.tenant_id, job.parameters),
+                "result_enc": self._protect(job.tenant_id, job.result) if job.result is not None else None,
+                "error_enc": self._protect(job.tenant_id, job.error) if job.error is not None else None,
+            })
+        else:
+            protected.update({"target": job.target, "parameters": job.parameters, "result": job.result, "error": job.error})
+        return json.dumps(protected, sort_keys=True, separators=(",", ":"))
 
     @staticmethod
     def _approval_json(approval: Approval) -> str:
@@ -152,9 +172,10 @@ class ControlPlane:
             data = json.loads(job_json)
             self._jobs[data["job_id"]] = Job(
                 job_id=data["job_id"], tenant_id=data["tenant_id"], agent_id=data["agent_id"], action=data["action"],
-                target=data["target"], parameters=data["parameters"], requested_by=data["requested_by"],
+                target=self._unprotect(data["tenant_id"], data, "target"), parameters=self._unprotect(data["tenant_id"], data, "parameters"), requested_by=data["requested_by"],
                 status=JobState(data["status"]), action_digest=data["action_digest"], created_at=self._dt(data["created_at"]),
-                expires_at=self._dt(data["expires_at"]), approval_id=data["approval_id"], result=data["result"], error=data["error"],
+                expires_at=self._dt(data["expires_at"]), approval_id=data["approval_id"],
+                result=self._unprotect(data["tenant_id"], data, "result"), error=self._unprotect(data["tenant_id"], data, "error"),
             )
         for (approval_json,) in self._db.execute("SELECT approval_json FROM control_approvals"):
             data = json.loads(approval_json)

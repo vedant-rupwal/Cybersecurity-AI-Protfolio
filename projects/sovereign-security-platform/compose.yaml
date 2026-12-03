@@ -6,6 +6,8 @@ services:
     environment:
       PLATFORM_AUTH_MODE: ${PLATFORM_AUTH_MODE:-bootstrap}
       PLATFORM_AUTH_SECRET: ${PLATFORM_AUTH_SECRET:?Set PLATFORM_AUTH_SECRET to a random value of at least 32 bytes}
+      APP_ENV: ${APP_ENV:-development}
+      PLATFORM_STATE_KEY_B64: ${PLATFORM_STATE_KEY_B64:-}
       PLATFORM_STATE_DB: /var/lib/sovereign-platform/control-plane.sqlite3
     volumes:
       - platform_state:/var/lib/sovereign-platform

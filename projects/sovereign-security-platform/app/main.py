@@ -6,6 +6,7 @@ from dataclasses import asdict
 import base64
 import hashlib
 import os
+import binascii
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -13,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from app.auth import current_actor
 from app.control_plane import ControlPlane, ObjectNotFound, StateConflict
+from app.crypto import EnvelopeCipher, LocalDerivedKeyProvider
 from app.models import Actor, Agent
 from app.policy import PolicyDenied
 from app.telemetry import SourceIdentity, TelemetryEnvelope
@@ -23,7 +25,28 @@ app = FastAPI(
     version="0.1.0",
     description="Customer-controlled control plane with fail-closed approvals and local-only execution defaults.",
 )
-control_plane = ControlPlane(db_path=os.getenv("PLATFORM_STATE_DB", "state/control-plane.sqlite3"))
+
+
+def _configured_state_cipher() -> EnvelopeCipher | None:
+    encoded = os.getenv("PLATFORM_STATE_KEY_B64", "")
+    environment = os.getenv("APP_ENV", "development").strip().lower()
+    if not encoded:
+        if environment in {"staging", "production"}:
+            raise RuntimeError("PLATFORM_STATE_KEY_B64 is required outside development")
+        return None
+    try:
+        key = base64.b64decode(encoded, validate=True)
+    except (ValueError, binascii.Error):
+        raise RuntimeError("PLATFORM_STATE_KEY_B64 is invalid") from None
+    if len(key) < 32:
+        raise RuntimeError("PLATFORM_STATE_KEY_B64 must contain at least 32 bytes")
+    return EnvelopeCipher(LocalDerivedKeyProvider(key))
+
+
+control_plane = ControlPlane(
+    db_path=os.getenv("PLATFORM_STATE_DB", "state/control-plane.sqlite3"),
+    cipher=_configured_state_cipher(),
+)
 
 # These fixtures make the local appliance demonstrable without implying that
 # they are production agents.  A deployed tenant must provision its own signed

@@ -35,6 +35,7 @@ From this directory:
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 $env:PLATFORM_AUTH_SECRET = "replace-with-at-least-32-random-bytes"
+$env:PLATFORM_STATE_KEY_B64 = "base64-encoded-32-byte-customer-key"
 $env:PLATFORM_STATE_DB = "state/control-plane.sqlite3"
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 ```
@@ -44,7 +45,10 @@ plane routes fail closed unless authentication is configured. The default
 bootstrap HMAC token helper is for this local slice only. Set
 `PLATFORM_AUTH_MODE=oidc` and configure the trusted issuer, JWKS, audience,
 introspection endpoint, client credentials, and tenant claim for a deployed
-customer; production/staging mode requires HTTPS endpoints.
+customer; production/staging mode requires HTTPS endpoints and
+`PLATFORM_STATE_KEY_B64`. The development fixture may omit the state key, but
+staging and production fail closed without one. Production should replace the
+local derived-key adapter with a customer KMS/HSM implementation.
 
 Run tests with:
 
