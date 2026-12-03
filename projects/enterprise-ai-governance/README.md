@@ -20,4 +20,6 @@ The example assumes a 10% annual significant-incident probability, a triangular 
 
 `src/compliance.py` checks a versioned evidence crosswalk without asserting certification. See [the monitoring report](benchmarks/compliance-monitoring-2026-12-02.md), [the executive brief](benchmarks/executive-review.md), and [the pilot protocol](benchmarks/pilot-protocol.md).
 
+`benchmarks/risk-register.json` records named owners, explicit assumptions, treatment decisions, review dates, and evidence links. Run `python benchmarks/risk_review.py` to validate the register and generate the timestamped review report. The owners and scores are portfolio assumptions pending human signoff.
+
 `src/economics.py` calculates six separate illustrative business cases from the pasted plan. The productivity cases value recovered time, not guaranteed cash savings. The AI security case uses hypothetical incident probabilities. The governance case uses invented control costs and efficacy. These cases overlap and **must not be summed** into a platform-wide benefit.

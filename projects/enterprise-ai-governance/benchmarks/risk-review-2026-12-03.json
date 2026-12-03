@@ -1,0 +1,59 @@
+{
+  "suite": "governance-risk-register-v1",
+  "generated_at": "2026-12-03T00:57:19-06:00",
+  "risk_count": 5,
+  "owners_present": true,
+  "evidence_ready": 5,
+  "evidence_gaps": 0,
+  "risks": [
+    {
+      "risk_id": "R-001",
+      "owner": "Security Engineering",
+      "inherent_score": 8,
+      "residual": "low",
+      "evidence_count": 2,
+      "missing_evidence": [],
+      "status": "ready_for_review"
+    },
+    {
+      "risk_id": "R-002",
+      "owner": "AI Platform",
+      "inherent_score": 6,
+      "residual": "low",
+      "evidence_count": 2,
+      "missing_evidence": [],
+      "status": "ready_for_review"
+    },
+    {
+      "risk_id": "R-003",
+      "owner": "DevSecOps",
+      "inherent_score": 8,
+      "residual": "low",
+      "evidence_count": 2,
+      "missing_evidence": [],
+      "status": "ready_for_review"
+    },
+    {
+      "risk_id": "R-004",
+      "owner": "Security Operations",
+      "inherent_score": 4,
+      "residual": "medium",
+      "evidence_count": 2,
+      "missing_evidence": [],
+      "status": "ready_for_review"
+    },
+    {
+      "risk_id": "R-005",
+      "owner": "Risk Owner",
+      "inherent_score": 9,
+      "residual": "medium",
+      "evidence_count": 2,
+      "missing_evidence": [],
+      "status": "ready_for_review"
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "owners and scores are portfolio assumptions; no human risk-owner signoff or calibrated loss data is present"
+  ]
+}
