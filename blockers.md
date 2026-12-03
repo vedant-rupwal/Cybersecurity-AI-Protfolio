@@ -2,7 +2,9 @@
 
 This file records failures, unavailable systems, and missing access that slow or stop progress on the 24-week portfolio. Times use America/Chicago (UTC−06:00). An item stays **Active** until a repeatable check proves it is fixed. When fixed, add the resolution timestamp and verification command; do not delete the historical entry.
 
-## Active blockers
+## Tracked blockers (active and resolved history)
+
+**Current active item:** B-005 only. B-001, B-002, B-003, and B-004 are resolved; their original failures remain below for audit history.
 
 ### B-001 — Ubuntu WSL VM will not start
 
@@ -49,12 +51,13 @@ This file records failures, unavailable systems, and missing access that slow or
 
 ### B-004 — Windows host cannot reach WSL-bound localhost services
 
-- **Status:** Active environment limitation
+- **Status:** Resolved - Windows host access verified
 - **Logged:** 2026-12-02 22:45:18 -06:00
 - **Symptom:** The containers bind to WSL loopback addresses; Windows-host requests to the mapped API and Keycloak ports did not work in this environment. Commands run inside Ubuntu WSL did work when WSL was healthy.
 - **Impact:** Browser-based demonstrations and Windows-host integration checks cannot be completed against the local stack. This limits Weeks 1–2 demos and later end-to-end testing.
 - **What would help:** Use WSL for runtime checks, or configure an approved WSL networking/port-forwarding arrangement and verify it with an explicit health request. Do not expose the database port publicly.
-- **Resolution record:** Add the exact Windows request and successful response timestamp when reproducible.
+- **Resolution record:** 2026-12-03 11:13:36 -06:00. After changing the API and Keycloak Compose bindings to `8000:8000` and `8080:8080`, the recreated stack reported API `0.0.0.0:8000->8000/tcp`, Keycloak `0.0.0.0:8080->8080/tcp`, and PostgreSQL with no published host port. Windows `curl.exe http://127.0.0.1:8000/healthz` and the WSL-IP request both returned HTTP 200 with `{"status":"ok"}`. No port-proxy rule was required.
+- **Update 2026-12-03 11:13:36 -06:00:** The approved narrow exposure change was applied to `projects/zero-trust-cloud-architecture/compose.yaml` and the stack was recreated without publishing PostgreSQL. After startup stabilized, Windows `curl.exe --max-time 8 -i http://127.0.0.1:8000/healthz` returned HTTP 200 with `{"status":"ok"}`; the WSL-IP request also returned HTTP 200. B-004 is resolved.
 - **Update 2026-12-03 10:56:46 -06:00:** Inside Ubuntu, `curl http://127.0.0.1:8000/healthz` returned HTTP 200 with `{"status":"ok"}`. Windows `curl.exe http://127.0.0.1:8000/healthz` failed, and Windows access to the WSL IP `172.19.145.229:8000` also failed. Compose binds the API and Keycloak ports to WSL loopback (`127.0.0.1:8000:8000` and `127.0.0.1:8080:8080`), so this is expected from the current port-binding/network mode. The service and Docker stack are healthy; a localhost-forwarding or narrowly scoped port exposure decision is pending.
 
 ### B-005 — Windows component store repair source unavailable
@@ -85,7 +88,7 @@ This file records failures, unavailable systems, and missing access that slow or
 
 ## Resolved blockers
 
-B-001, B-002, and B-003 are resolved and retained above for audit history. B-004 and B-005 remain active limitations.
+B-001, B-002, B-003, and B-004 are resolved and retained above for audit history. B-005 remains an active maintenance limitation.
 
 ## Update procedure
 

@@ -47,7 +47,7 @@ bash database/verify_migration.sh
 bash database/verify_restore.sh
 ```
 
-The API is published on `127.0.0.1:8000` and Keycloak on `127.0.0.1:8080` in the WSL host. The database is reachable from the API container over the internal network. In this environment, Windows could not reach the WSL-bound localhost ports; run the integration script inside Ubuntu WSL. Do not use the example passwords outside local development.
+The API is published on port `8000` and Keycloak on port `8080` from the WSL host; Windows localhost forwarding is verified in this environment. PostgreSQL has no published host port and is reachable from the API container over the internal network. Do not use the example passwords outside local development.
 The migration service creates the schema and loads the synthetic fixture before the API starts. It records checksums and rejects altered migration files. The realm import creates synthetic `alice` and `bob` accounts with known fixture passwords and allows a password grant solely for the integration checks. The API client is confidential and its secret comes from `.env`. This realm is a local test fixture and is not suitable for deployment. Keycloak skips startup import when a realm already exists; changing the fixture requires a new demo realm or an explicit administrative update.
 
 ## Dataset

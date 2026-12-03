@@ -1,6 +1,6 @@
 # 24-week evidence tracker
 
-Status as of 2026-12-03. A week is complete only when its working artifact and acceptance evidence are recorded. Local prototypes for later weeks do not mark those weeks complete. Docker Engine and Compose run in Ubuntu WSL2, with Ubuntu's virtual disk and Docker data on D:. Docker Desktop remains absent. WSL/Docker recovery is verified; Windows-host access to services bound to WSL loopback remains B-004. The user chose to keep GitHub publishing local for now.
+Status as of 2026-12-03. A week is complete only when its working artifact and acceptance evidence are recorded. Local prototypes for later weeks do not mark those weeks complete. Docker Engine and Compose run in Ubuntu WSL2, with Ubuntu's virtual disk and Docker data on D:. Docker Desktop remains absent. WSL/Docker recovery and Windows-host access to the API are verified; DISM repair-source maintenance remains B-005. The user chose to keep GitHub publishing local for now.
 
 Current impediments and access failures are tracked in [blockers.md](blockers.md). Each entry includes a timestamp, impact, requested help, and a resolution record; resolved entries remain in the file for audit history.
 
@@ -59,7 +59,7 @@ After each material action, record `YYYY-MM-DD HH:mm:ss zzz`, the week number, t
 | 20 | Budget optimization | Complete (local illustrative model) | Five constrained budgets and four-control portfolios stay within budget; procurement/dependency validation remains open |
 | 21 | Compliance monitoring | Complete (local inventory) | Five controls have evidence, proposed owners, applicability markers, review dates, and non-certification language; human signoff remains open |
 | 22 | Executive review | Complete (local brief) | Current evidence, open decisions, guardrails, and review-readiness checks are versioned; executive approval remains open |
-| 23 | Integrated deployment | Complete (hosted; local WSL restored) | Hosted image gates, attestations, tamper rejection, health verification, API contract, and restore evidence are assembled; Windows-host access to WSL-bound loopback services remains B-004 |
+| 23 | Integrated deployment | Complete (hosted; local WSL restored) | Hosted image gates, attestations, tamper rejection, health verification, API contract, restore evidence, and Windows-host API access are assembled; DISM repair-source maintenance remains B-005 |
 | 24 | Pilot and final evidence | Complete (publication package) | Six case studies, demo commands, progress/blocker logs, and consented-pilot protocol validate; `pilot_ready` remains false without consent/outcomes |
 
 ## Current measured local evidence
@@ -96,9 +96,10 @@ After each material action, record `YYYY-MM-DD HH:mm:ss zzz`, the week number, t
 - Governance delivery: a five-control evidence crosswalk, executive review brief, and consented-pilot protocol are now versioned. The crosswalk reports evidence presence only and explicitly avoids certification claims; no external pilot has occurred.
 - AI security retrieval benchmark: 4 of 4 synthetic cases passing; 1 harness test passing.
 - SOC detector: 4 tests passing, one alert emitted for the fixture, and 4/4 controlled synthetic scenarios matching their expected alert counts.
+- 2026-12-03 11:13:36 -06:00 - Resolved B-004: changed only the API and Keycloak Compose bindings to `8000:8000` and `8080:8080`, recreated the stack, and verified Windows `curl.exe http://127.0.0.1:8000/healthz` returned HTTP 200 with `{"status":"ok"}`. PostgreSQL remained unpublished; no Windows port-proxy rule was needed. See `blockers.md` and `projects/zero-trust-cloud-architecture/compose.yaml`.
 - Governance model: 8 tests passing; reproducible illustrative simulation and six economic scenarios. The first risk-model sample selects no controls under its assumptions, while the separate governance economics scenario selects two under different assumptions.
 
-These are local checks, not enterprise acceptance results. Docker container execution and the private database network are now verified in Ubuntu WSL2. The Windows host could not reach the WSL-bound localhost ports in this environment.
+These are local checks, not enterprise acceptance results. Docker container execution, the private database network, and Windows-host API access are now verified in Ubuntu WSL2. Earlier benchmark files retain the pre-fix Windows connectivity limitation as historical evidence.
 
 - 2026-12-03 00:52:20 -06:00 — Week 9 telemetry increment: added an append-only boundary for identity, API, database, and model events. It validates required fields and timezone-aware timestamps, rejects malformed events and replayed IDs, and emits only normalized records to correlation. The four-source synthetic run accepted 6 rows, rejected 1 malformed row plus 1 duplicate, and produced one actor-scoped incident. See `projects/automated-security-operations/benchmarks/telemetry-ingestion-2026-12-03.md`.
 - 2026-12-03 00:52:20 -06:00 — Week 10 response increment: added deterministic timing and regression checks for detection, explicit approval, and containment. Five synthetic incidents measured mean total latency 51.0 seconds, p50 48.0 seconds, and p95 79.0 seconds; all state changes required exact incident-scoped approval. See `projects/automated-security-operations/benchmarks/response-timing-2026-12-03.md`.
