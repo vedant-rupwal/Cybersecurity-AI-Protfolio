@@ -1,0 +1,64 @@
+{
+  "suite": "governance-budget-optimization-v1",
+  "generated_at": "2026-12-03T01:08:49-06:00",
+  "portfolios": [
+    {
+      "budget": 0,
+      "controls": [],
+      "annual_cost": 0.0,
+      "expected_loss": 100000.0,
+      "net_annual_benefit": 0.0,
+      "within_budget": true
+    },
+    {
+      "budget": 10000,
+      "controls": [
+        "Monitoring"
+      ],
+      "annual_cost": 7000,
+      "expected_loss": 85000.0,
+      "net_annual_benefit": 8000.0,
+      "within_budget": true
+    },
+    {
+      "budget": 20000,
+      "controls": [
+        "Identity hardening",
+        "Monitoring"
+      ],
+      "annual_cost": 19000,
+      "expected_loss": 63750.0,
+      "net_annual_benefit": 17250.0,
+      "within_budget": true
+    },
+    {
+      "budget": 30000,
+      "controls": [
+        "Identity hardening",
+        "Monitoring",
+        "Prompt policy"
+      ],
+      "annual_cost": 24000,
+      "expected_loss": 58650.0,
+      "net_annual_benefit": 17350.0,
+      "within_budget": true
+    },
+    {
+      "budget": 40000,
+      "controls": [
+        "Identity hardening",
+        "Monitoring",
+        "Prompt policy"
+      ],
+      "annual_cost": 24000,
+      "expected_loss": 58650.0,
+      "net_annual_benefit": 17350.0,
+      "within_budget": true
+    }
+  ],
+  "all_within_budget": true,
+  "passed": true,
+  "limitations": [
+    "control costs and efficacy are hypothetical; dependencies, procurement quotes, and risk-owner approval are absent"
+  ]
+}
