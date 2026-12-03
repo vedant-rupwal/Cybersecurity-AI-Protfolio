@@ -1,14 +1,15 @@
 # Sovereign control-plane implementation evidence
 
-**Recorded:** 2026-12-03 17:39:08 -06:00
+**Recorded:** 2026-12-03 17:43:05 -06:00
 **Repository:** `Cybersecurity-AI-Protfolio`  
 **Environment:** Windows 10 Education 25H2, build 26200; Python 3.13.7; Docker Engine 29.1.3; Docker Compose 2.40.3 when Ubuntu WSL2 was running.
 
 **Implementation commits:** `3c80ca5` (platform slice), `32eafcc` (platform
 image CI coverage), `c5642fd` (persistent-volume smoke-test fix), `23a30b4`
 (OIDC/local-inference boundaries), `66d52b6` (encrypted state and audit
-chaining), and `660a12b` (deterministic tamper tests). The current increment
-adds connector contracts, sandbox planning, the threat model, customer-key
+chaining), `660a12b` (deterministic tamper tests), `448b24b` (local monitoring
+connector and readiness gate), and `102346f` (verified CI action commit pins).
+The current increment adds connector contracts, sandbox planning, the threat model, customer-key
 envelope encryption, tamper-evident audit chaining, a bounded local plain/gzip
 line connector, and an explicit readiness gate.
 
@@ -39,6 +40,7 @@ model, customer-key envelope encryption, and a hardened container definition.
 - `app/egress.py`: exact-host/port deny-by-default policy.
 - `app/updates.py`: Ed25519 update signature, digest, size, and validity-window verification.
 - `app/main.py`: authenticated FastAPI control-plane and collection endpoints plus `/readyz` deployment checks.
+- `.github/workflows/ci.yml`: verified immutable Trivy and upload-artifact commit pins after hosted action-resolution failures.
 - `Dockerfile`, `compose.yaml`, `requirements.txt`, `README.md`: local appliance packaging and operating boundary.
 - `tests/test_control_plane.py`: 16 control-plane, security-boundary, persistence, telemetry, inference, update, connector, sandbox, encryption, audit-chain, and API tests.
 - `.github/workflows/ci.yml` and root `README.md`: CI and portfolio integration.
@@ -48,6 +50,7 @@ model, customer-key envelope encryption, and a hardened container definition.
 | Timestamp (local) | Command | Expected | Observed |
 | --- | --- | --- | --- |
 | 17:39 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | All platform tests pass, including local connector, deterministic tamper cases, and readiness gate | **16 passed in 3.10s** |
+| 17:42 | Hosted workflow [#103](https://github.com/vedant-rupwal/Cybersecurity-AI-Protfolio/actions/runs/47229519671) for `102346f` | Tests, repository scan, and image scan complete | **All three jobs succeeded; image scan completed in 80 seconds** |
 | 17:02 | Production-mode container with `APP_ENV=production`, a 32-byte state key, a named state volume, read-only root filesystem, and dropped capabilities | Encrypted state configuration starts and remains protected | **HTTP 200 health; HTTP 401 without bearer token** |
 | 16:29 | Existing six project suite loop | Existing functionality remains green | **17 + 14 + 13 + 27 + 7 + 28 tests passed** |
 | 16:26 | `wsl -d Ubuntu -- docker compose ... config` without secret | Refuse missing secret | **Failed as expected: `PLATFORM_AUTH_SECRET` required** |
@@ -74,6 +77,7 @@ used in this evidence.
 - Unknown agent capabilities and remediation capabilities on collection sources are rejected.
 - Egress defaults to deny and requires exact host, scheme, and port allowlisting.
 - Missing control-plane authentication fails closed.
+- `/readyz` fails closed when persistent storage, authentication, audit-chain integrity, or required production encryption is missing.
 - Signed update verification rejects unknown keys, bad signatures, altered artifacts, bad sizes, and stale manifests.
 - The container runs as a non-root user with dropped capabilities, `no-new-privileges`, read-only root filesystem, and an internal Docker network.
 
