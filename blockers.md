@@ -55,6 +55,7 @@ This file records failures, unavailable systems, and missing access that slow or
 - **Impact:** Browser-based demonstrations and Windows-host integration checks cannot be completed against the local stack. This limits Weeks 1–2 demos and later end-to-end testing.
 - **What would help:** Use WSL for runtime checks, or configure an approved WSL networking/port-forwarding arrangement and verify it with an explicit health request. Do not expose the database port publicly.
 - **Resolution record:** Add the exact Windows request and successful response timestamp when reproducible.
+- **Update 2026-12-03 10:56:46 -06:00:** Inside Ubuntu, `curl http://127.0.0.1:8000/healthz` returned HTTP 200 with `{"status":"ok"}`. Windows `curl.exe http://127.0.0.1:8000/healthz` failed, and Windows access to the WSL IP `172.19.145.229:8000` also failed. Compose binds the API and Keycloak ports to WSL loopback (`127.0.0.1:8000:8000` and `127.0.0.1:8080:8080`), so this is expected from the current port-binding/network mode. The service and Docker stack are healthy; a localhost-forwarding or narrowly scoped port exposure decision is pending.
 
 ### B-005 — Windows component store repair source unavailable
 
