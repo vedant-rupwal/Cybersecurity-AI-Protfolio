@@ -1,0 +1,5 @@
+[allowlist]
+description = "The secret-gate helper constructs a random fake token only for an isolated scanner test. It is not a credential."
+paths = [
+  '''projects/secure-devsecops-pipeline/benchmarks/verify_secret_gate\.py'''
+]

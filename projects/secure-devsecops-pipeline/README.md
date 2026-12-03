@@ -17,7 +17,7 @@ The central repository contains `.github/workflows/ci.yml`, which runs every loc
 
 A local `pip-audit` run against the Zero Trust API requirements on 2026-12-02 resolved 21 packages and reported zero known vulnerabilities. The JSON evidence is in `benchmarks/dependency-audit-2026-12-02.json`. That resolution differs from the installed packages in the built image; Trivy found five HIGH Python package findings in the image. The image also has 54 HIGH operating-system findings. The release gate correctly blocks the image.
 
-Pinned Gitleaks and Semgrep scans ran locally. Gitleaks found no leaks in five committed histories, and a generated fake token was detected in an isolated fixture. Semgrep `p/security-audit` passed after the OIDC endpoint was constrained to validated URLs.
+Pinned Gitleaks and Semgrep scans ran locally. Gitleaks found no leaks in five committed histories after a narrow allowlist excluded the synthetic fixture generator that constructs a random fake token; the separate fixture gate detected that token successfully. Semgrep `p/security-audit` passed after the OIDC endpoint was constrained to validated URLs. The allowlist does not cover application secrets or production configuration.
 
 Syft generated an SPDX SBOM of the local API Python environment, and Cosign signed it. Verification accepted the original and rejected a modified copy. [The local supply-chain report](benchmarks/supply-chain-local-2026-12-02.md) distinguishes this from the pending image SBOM, image signature, provenance, and admission checks.
 
