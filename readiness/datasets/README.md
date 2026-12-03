@@ -28,6 +28,8 @@ The script records:
 
 The acquisition result is written to [acquisition-results.json](acquisition-results.json). A result of `acquired` means only that the public bytes were downloaded and hashed; it does not mean that a dataset is representative, safe for production, or approved for customer data.
 
+The bounded LANL mirror sample has a separate [integrity and scope assessment](lanl-sample-assessment-2026-12-03.md); the full mirror and Hugging Face copy were not downloaded.
+
 ## Classification and retention defaults
 
 | Class | Examples | Default use | Retention |

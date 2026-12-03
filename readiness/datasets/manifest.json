@@ -82,6 +82,45 @@
       "reason": "user authorization recorded; publisher access terms/registration and retention approval remain pending"
     },
     {
+      "id": "lanl-2017-day02-mirror-sample",
+      "source_url": "https://lanl.ma.ic.ac.uk/data/2017/",
+      "type": "restricted_research_dataset",
+      "project": "zero-trust-cloud-architecture; automated-security-operations",
+      "status": "acquired_sample",
+      "license_verification_required": true,
+      "authorization_required": true,
+      "user_authorized": true,
+      "permitted_use": "offline sample inspection only; no production or customer-data use",
+      "retention": "retain only while the sample benchmark is active; record deletion when retired",
+      "files": [
+        {
+          "path": "datasets/lanl/wls_day-02.bz2",
+          "bytes": 484427415,
+          "sha256": "E6FAF4C57F688D60403111000787B855604E3C188D1E58A3E020EF5811E32527"
+        },
+        {
+          "path": "datasets/lanl/netflow_day-02.bz2",
+          "bytes": 1077270484,
+          "sha256": "7E1A148EC1828FF829B613E026769F038A9BC699E5F3D85C4652F4058DF9F019"
+        }
+      ],
+      "evidence": "readiness/datasets/lanl-sample-assessment-2026-12-03.md",
+      "limitations": "Mirror sample is 2017 data without red-team labels; compressed archive integrity is hashed, but full decompression and application ingestion have not been run."
+    },
+    {
+      "id": "lanl-huggingface-mirror",
+      "source_url": "https://huggingface.co/datasets/Taqui/lanl-cyber-datasets",
+      "type": "third_party_research_mirror",
+      "project": "zero-trust-cloud-architecture; automated-security-operations",
+      "status": "deferred",
+      "license_verification_required": true,
+      "authorization_required": true,
+      "user_authorized": true,
+      "permitted_use": "none until byte provenance, redistribution permission, and bounded-file selection are verified",
+      "retention": "do not download the full repository",
+      "reason": "large third-party mirror; no bulk download attempted"
+    },
+    {
       "id": "cic-ids2017",
       "source_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
       "type": "restricted_research_dataset",

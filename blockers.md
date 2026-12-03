@@ -103,6 +103,8 @@ This file records failures, unavailable systems, and missing access that slow or
 - **Impact:** LANL/CIC data cannot be added to the Zero Trust or SOC benchmark pipelines. Public CISA KEV, VCDB, BIPIA, and Tensor Trust snapshots were acquired and hashed independently.
 - **What would help:** Provide the source-required contact details or download the approved files through the publisher workflow, then place them in `datasets/` and record source terms, license/citation, hash, record count, classification, retention, and deletion evidence. Do not paste credentials or private data into chat.
 - **Evidence:** `readiness/datasets/acquisition-assessment-2026-12-03.md`, `readiness/datasets/manifest.json`, and `readiness/datasets/authorization-record-2026-12-03.md`.
+- **Update 2026-12-03 13:19:20 -06:00:** The user-supplied Imperial College mirror was reachable without bypassing the publisher form. One WLS day and one NetFlow day were downloaded into ignored `datasets/lanl/` storage and hashed. The original LANL 2015 corpus and CIC-IDS2017 remain source-gated; the Hugging Face mirror was not downloaded.
+- **Additional evidence:** `readiness/datasets/lanl-sample-assessment-2026-12-03.md`.
 - **Resolution record:** Not resolved. User authorization is recorded, but publisher forms/source controls remain outstanding.
 
 ## Resolved blockers
