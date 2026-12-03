@@ -1,6 +1,6 @@
 {
   "suite": "final-evidence-pilot-readiness-v1",
-  "generated_at": "2026-12-03T11:46:21-06:00",
+  "generated_at": "2026-12-03T13:00:22-06:00",
   "gates": {
     "case_studies": true,
     "demo_index": true,
