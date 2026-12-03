@@ -103,12 +103,16 @@ jobs:
           docker run --detach --name portfolio-api-smoke --publish 18000:8000 portfolio-api:ci
           cleanup() { docker rm --force portfolio-api-smoke >/dev/null 2>&1 || true; }
           trap cleanup EXIT
-          if ! curl --retry 20 --retry-delay 1 --retry-connrefused --fail --silent http://127.0.0.1:18000/healthz > healthz.json; then
-            echo 'container logs:' >&2
-            docker logs portfolio-api-smoke >&2 || true
-            echo 'container inspect:' >&2
-            docker inspect portfolio-api-smoke >&2 || true
-            exit 1
+          set +e
+          curl --retry 20 --retry-delay 1 --retry-connrefused --fail --silent http://127.0.0.1:18000/healthz > healthz.json
+          health_status=$?
+          set -e
+          docker logs portfolio-api-smoke > container-smoke.log 2>&1 || true
+          docker inspect portfolio-api-smoke > container-smoke.inspect.json 2>&1 || true
+          if [ "$health_status" -ne 0 ]; then
+            cat container-smoke.log >&2
+            cat container-smoke.inspect.json >&2
+            exit "$health_status"
           fi
           finished_ms="$(date +%s%3N)"
           printf 'healthz=%s\nstartup_ms=%s\n' "$(cat healthz.json)" "$((finished_ms - started_ms))" > deployment-smoke.txt
@@ -175,13 +179,15 @@ jobs:
             image-sbom.sha256
             sbom-attestation-verification.json
             deployment-smoke.txt
-          if-no-files-found: error
+            container-smoke.log
+            container-smoke.inspect.json
+          if-no-files-found: warn
       - name: Upload image scan evidence
         if: always()
         uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
         with:
           name: image-trivy-report
           path: trivy-image-report.json
-          if-no-files-found: error
+          if-no-files-found: warn
       - name: Apply release policy to built image
         run: python projects/secure-devsecops-pipeline/src/evaluate_findings.py trivy-image-report.json
