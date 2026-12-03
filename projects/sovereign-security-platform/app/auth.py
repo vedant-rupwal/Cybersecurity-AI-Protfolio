@@ -96,6 +96,9 @@ def current_actor(credentials: HTTPAuthorizationCredentials | None = Depends(_be
         raise HTTPException(status_code=503, detail="control-plane authentication is not configured")
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(status_code=401, detail="Bearer token required")
+    if os.getenv("PLATFORM_AUTH_MODE", "bootstrap").strip().lower() == "oidc":
+        from app.oidc import authenticate_oidc
+        return authenticate_oidc(credentials.credentials)
     try:
         return verify_bootstrap_token(credentials.credentials, secret)
     except AuthenticationError:

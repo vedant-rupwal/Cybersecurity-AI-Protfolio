@@ -38,9 +38,11 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 ```
 
 `GET /healthz` is unauthenticated and only reports process health. All control
-plane routes fail closed unless `PLATFORM_AUTH_SECRET` is configured. The
-bootstrap HMAC token helper is for this local slice only; production human
-access must use the repository's existing Keycloak/OIDC integration.
+plane routes fail closed unless authentication is configured. The default
+bootstrap HMAC token helper is for this local slice only. Set
+`PLATFORM_AUTH_MODE=oidc` and configure the trusted issuer, JWKS, audience,
+introspection endpoint, client credentials, and tenant claim for a deployed
+customer; production/staging mode requires HTTPS endpoints.
 
 Run tests with:
 

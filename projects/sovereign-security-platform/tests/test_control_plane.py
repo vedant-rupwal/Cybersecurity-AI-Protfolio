@@ -15,6 +15,8 @@ from app.models import Actor, Agent, JobState
 from app.updates import UpdateManifest, UpdateRejected, verify_signed_update
 from app.telemetry import SourceIdentity, TelemetryEnvelope
 from app.inference import InferenceRejected, LocalInferenceGateway, ModelProfile
+from app.oidc import validate_provider_urls
+from fastapi import HTTPException
 
 
 OPERATOR = Actor("operator-1", "tenant-a", frozenset({"operator"}))
@@ -152,6 +154,24 @@ def test_local_inference_requires_a_pinned_model_and_backend() -> None:
     result = gateway.generate(model_id=profile.model_id, prompt="analyze", context_refs=["finding:1"], classification="internal")
     assert result.mode == "local"
     assert result.prompt_sha256 == hashlib.sha256(b"analyze").hexdigest()
+
+
+def test_oidc_provider_urls_require_matching_trusted_https_endpoints() -> None:
+    validate_provider_urls(
+        "https://id.example.invalid/realms/demo",
+        "https://id.example.invalid/realms/demo/protocol/openid-connect/certs",
+        "https://id.example.invalid/realms/demo/protocol/openid-connect/token/introspect",
+        trusted_hosts={"id.example.invalid"},
+        require_https=True,
+    )
+    with pytest.raises(HTTPException, match="invalid"):
+        validate_provider_urls(
+            "https://id.example.invalid/realms/demo",
+            "https://evil.example.invalid/realms/demo/protocol/openid-connect/certs",
+            "https://id.example.invalid/realms/demo/protocol/openid-connect/token/introspect",
+            trusted_hosts={"id.example.invalid"},
+            require_https=True,
+        )
 
 
 def test_api_fails_closed_without_auth_and_supports_approved_dry_run(monkeypatch: pytest.MonkeyPatch) -> None:
