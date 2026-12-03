@@ -4,6 +4,9 @@
 **Repository:** `Cybersecurity-AI-Protfolio`  
 **Environment:** Windows 10 Education 25H2, build 26200; Python 3.13.7; Docker Engine 29.1.3; Docker Compose 2.40.3 when Ubuntu WSL2 was running.
 
+**Implementation commits:** `3c80ca5` (platform slice), followed by `32eafcc`
+(platform image CI coverage) and `c5642fd` (persistent-volume smoke-test fix).
+
 ## Scope
 
 This increment implements the first local appliance slice of the sovereign
@@ -41,6 +44,12 @@ container definition.
 
 No credentials, customer data, model prompts, or raw telemetry payloads were
 used in this evidence.
+
+## Hosted CI verification
+
+- Run [#92](https://github.com/vedant-rupwal/Cybersecurity-AI-Protfolio/actions/runs/47219444986) for `3c80ca5` completed successfully. Its `tests` and `vulnerability-scan` jobs passed, including the sovereign platform test step.
+- Run [#93](https://github.com/vedant-rupwal/Cybersecurity-AI-Protfolio/actions/runs/47219854681) for `32eafcc` passed `tests` and `vulnerability-scan`, but its `image-scan` job failed during runner setup before any workflow step executed.
+- Run [#94](https://github.com/vedant-rupwal/Cybersecurity-AI-Protfolio/actions/runs/47220436389) for `c5642fd` again passed `tests` and `vulnerability-scan`; `image-scan` again failed during runner setup before any step executed. The platform image smoke test therefore has local evidence but no hosted image-scan result yet.
 
 ## Security properties demonstrated
 
