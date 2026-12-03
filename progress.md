@@ -1,6 +1,6 @@
 # 24-week evidence tracker
 
-Status as of 2026-12-02. A week is complete only when its working artifact and acceptance evidence are recorded. Local prototypes for later weeks do not mark those weeks complete. Docker Engine and Compose run in Ubuntu WSL2, with Ubuntu's virtual disk and Docker data on D:. Docker Desktop remains absent. The user chose to keep GitHub publishing local for now.
+Status as of 2026-12-03. A week is complete only when its working artifact and acceptance evidence are recorded. Local prototypes for later weeks do not mark those weeks complete. Docker Engine and Compose run in Ubuntu WSL2, with Ubuntu's virtual disk and Docker data on D:. Docker Desktop remains absent. WSL/Docker recovery is verified; Windows-host access to services bound to WSL loopback remains B-004. The user chose to keep GitHub publishing local for now.
 
 Current impediments and access failures are tracked in [blockers.md](blockers.md). Each entry includes a timestamp, impact, requested help, and a resolution record; resolved entries remain in the file for audit history.
 
@@ -59,7 +59,7 @@ After each material action, record `YYYY-MM-DD HH:mm:ss zzz`, the week number, t
 | 20 | Budget optimization | Complete (local illustrative model) | Five constrained budgets and four-control portfolios stay within budget; procurement/dependency validation remains open |
 | 21 | Compliance monitoring | Complete (local inventory) | Five controls have evidence, proposed owners, applicability markers, review dates, and non-certification language; human signoff remains open |
 | 22 | Executive review | Complete (local brief) | Current evidence, open decisions, guardrails, and review-readiness checks are versioned; executive approval remains open |
-| 23 | Integrated deployment | Complete (hosted; local WSL blocked) | Hosted image gates, attestations, tamper rejection, health verification, API contract, and restore evidence are assembled; local WSL reproduction remains B-001 |
+| 23 | Integrated deployment | Complete (hosted; local WSL restored) | Hosted image gates, attestations, tamper rejection, health verification, API contract, and restore evidence are assembled; Windows-host access to WSL-bound loopback services remains B-004 |
 | 24 | Pilot and final evidence | Complete (publication package) | Six case studies, demo commands, progress/blocker logs, and consented-pilot protocol validate; `pilot_ready` remains false without consent/outcomes |
 
 ## Current measured local evidence
@@ -122,3 +122,4 @@ These are local checks, not enterprise acceptance results. Docker container exec
 - 2026-12-03 01:21:18 -06:00 — Final main-branch workflow `47056900903` for commit `4496029` completed successfully after the last tracker update. All three jobs remain green.
 - 2026-12-03 01:02:12 -06:00 — Hosted run `47054072624` for commit `d6b4673` passed all workflow jobs after the governance risk-register change. Publication commit `31d841e` is pushed and its hosted run is pending.
 - 2026-12-03 00:54:48 -06:00 — Hosted run `47052828401` for commit `5276250` completed successfully; all workflow jobs passed after the Week 8 adversarial hardening changes. Commit `5664ad7` (Weeks 9–10 telemetry and response evidence) is now pushed and run `47053757589` is in progress.
+- 2026-12-03 10:59:10 -06:00 — WSL/Docker recovery and host-connectivity verification: Ubuntu `/healthz` returned HTTP 200 and Docker Compose 2.40.3 showed the API, PostgreSQL, and Keycloak containers running. Windows `curl.exe` could not reach `127.0.0.1:8000` because the Compose file publishes the API only on WSL loopback (`127.0.0.1:8000:8000`); this is recorded as active B-004, not a WSL runtime failure. See `blockers.md` and `projects/zero-trust-cloud-architecture/compose.yaml`.
