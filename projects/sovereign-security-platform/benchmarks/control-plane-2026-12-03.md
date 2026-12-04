@@ -1,6 +1,6 @@
 # Sovereign control-plane implementation evidence
 
-**Recorded:** 2026-12-03 17:57:05 -06:00
+**Recorded:** 2026-12-03 18:00:19 -06:00
 **Repository:** `Cybersecurity-AI-Protfolio`  
 **Environment:** Windows 10 Education 25H2, build 26200; Python 3.13.7; Docker Engine 29.1.3; Docker Compose 2.40.3 when Ubuntu WSL2 was running.
 
@@ -8,7 +8,8 @@
 image CI coverage), `c5642fd` (persistent-volume smoke-test fix), `23a30b4`
 (OIDC/local-inference boundaries), `66d52b6` (encrypted state and audit
 chaining), `660a12b` (deterministic tamper tests), `448b24b` (local monitoring
-connector and readiness gate), and `102346f` (verified CI action commit pins).
+connector and readiness gate), `102346f` (verified CI action commit pins), and
+`13286b1` (optional PostgreSQL persistence adapter).
 The current increment adds connector contracts, collector freshness status,
 sensitive-output screening and optional PostgreSQL persistence,
 sandbox planning, the threat model, customer-key
@@ -58,6 +59,7 @@ model, customer-key envelope encryption, and a hardened container definition.
 | 17:48 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | All platform tests pass, including collector freshness status | **16 passed (freshness sequence/timestamp/stale=false assertions included)** |
 | 17:50 | `python -m pytest -q -p no:cacheprovider tests` in `projects/sovereign-security-platform` | Model gateway rejects a credential-shaped output while preserving safe advisory output | **16 passed; `api_key=...` output was rejected with `InferenceRejected`** |
 | 17:57 | `python -m pytest -vv -p no:cacheprovider tests` plus `python -c "import yaml; ..." compose.yaml` | SQLite regression and compose build-arg syntax remain valid after optional PostgreSQL path | **16 passed in 5.36s; Compose YAML parsed successfully** |
+| 18:00 | Hosted workflow [#107](https://github.com/vedant-rupwal/Cybersecurity-AI-Protfolio/actions/runs/47232143577) for `13286b1` | Optional persistence changes pass all repository gates | **Tests, vulnerability-scan, and image-scan all succeeded** |
 | 17:42 | Hosted workflow [#103](https://github.com/vedant-rupwal/Cybersecurity-AI-Protfolio/actions/runs/47229519671) for `102346f` | Tests, repository scan, and image scan complete | **All three jobs succeeded; image scan completed in 80 seconds** |
 | 17:02 | Production-mode container with `APP_ENV=production`, a 32-byte state key, a named state volume, read-only root filesystem, and dropped capabilities | Encrypted state configuration starts and remains protected | **HTTP 200 health; HTTP 401 without bearer token** |
 | 16:29 | Existing six project suite loop | Existing functionality remains green | **17 + 14 + 13 + 27 + 7 + 28 tests passed** |
